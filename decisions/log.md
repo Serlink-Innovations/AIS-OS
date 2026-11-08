@@ -95,3 +95,13 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** Fixing the personal Google and Zoho calendar shares first.
 
 **Owner:** Kaleb
+
+## 2026-11-08 - Basic ERPNext entry offer from TTD 5,000 after a demo
+
+**Decision:** Basic ERPNext starts at TTD 5,000, quoted after the customer tries a demo. It covers 1 company and up to 5 users, migration of customers, items, and opening balances from the Serlink template, up to 4 hours of training, up to 2 print formats and 5 custom fields, and 30 days of basic support after go-live. Hosting and upkeep are billed monthly. Custom reports, custom dashboards, integrations, and anything above the limits are paid add-ons. Full scope is in the Notion Playbook.
+
+**Why:** A fixed-scope entry offer lets a yes close quickly before the 2026-12-12 client deadline. Limits keep the starting price from turning into a full implementation.
+
+**Alternatives considered:** The same scope with no limits, which left migration, customisation, and training open-ended.
+
+**Owner:** Kaleb
