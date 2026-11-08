@@ -10,7 +10,7 @@ Registry of every system your AIOS can reach. Filled by `/onboard` from Q4-Q7 an
 | 4 | Communication | Slack; email; social media; Microsoft Teams | not yet connected | — | — |
 | 5 | Project / task tracking | ERPNext Project Management | key+ref | Read-only API user, `.env` | 2026-11-08 |
 | 6 | Meeting intelligence | OneDrive for meeting recordings and records | not yet connected | — | — |
-| 7 | Knowledge / files | ERPNext Files and Wiki (connected read-only); OneDrive, Notion (not connected) | key+ref (ERPNext only) | Read-only API user, `.env` | 2026-11-08 |
+| 7 | Knowledge / files | ERPNext Files and Wiki (connected read-only); Notion (connected, read and create); OneDrive (not connected) | key+ref (ERPNext, Notion) | Read-only API user and Notion integration token, `.env` | 2026-11-08 |
 | 8 | Sales pipeline / CRM | ERPNext CRM (Lead, Opportunity, Customer, Quotation) | key+ref | Read-only API user, `.env` | 2026-11-08 |
 
 **Direction:** APIs are the long-term target. Google Calendar stays on MCP for now. The parked API script is `scripts/calendar_check.py`.

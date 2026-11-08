@@ -1,0 +1,26 @@
+# Notion API
+
+Internal integration `serlink-aios`. Verified 2026-11-08.
+
+## Access
+- Token: `NOTION_API_KEY` in `.env`
+- Headers: `Authorization: Bearer <token>`, `Notion-Version: 2022-06-28`, `Content-Type: application/json`
+- The integration only sees pages shared with it. On 2026-11-08 that was 35 items.
+- It can read and create content. Treat edits to existing pages as needing Kaleb's say-so.
+
+## Where things go
+- Sales scripts and outreach: Sales Wiki database, `18db33a9-6fcc-809b-a8fa-c64c18b24990`. Title property is `Page`. Use the `Tags` property (for example `Resources`).
+- Outreach Scripts page: `412b33a9-6fcc-8113-baf3-d0bafd898b8a`
+- Projects database: `18db33a9-6fcc-80bc-815a-fd6aa9d3fa42`
+- Meeting Notes database: `18db33a9-6fcc-80bb-877f-da2b83c091ff`
+
+## Common queries
+- Who am I: `GET https://api.notion.com/v1/users/me`
+- Search: `POST /v1/search` with `{"page_size": 50}`
+- Query a database: `POST /v1/databases/<id>/query`
+- Read page content: `GET /v1/blocks/<page id>/children?page_size=100`
+- Create a page: `POST /v1/pages` with `parent`, `properties`, and `children`
+
+## Gotchas
+- Internal integrations can't create top-level workspace pages. Use a database or page as the parent.
+- Much of the workspace is still Notion template content (cities, Bark, Wondertrust, and similar). Don't treat it as business data.
