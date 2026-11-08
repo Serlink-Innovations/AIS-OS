@@ -115,3 +115,13 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** Billing hosting and upkeep monthly for every client.
 
 **Owner:** Kaleb
+
+## 2026-11-08 - Recurring ERPNext hosting and maintenance terms
+
+**Decision:** Cloud hosting is TTD 600 per month for hosting, backups, updates, and monitoring. On-premise maintenance is a separate plan or contract, outside the TTD 5,000. Vultr Miami is the first choice for cloud servers, with DigitalOcean as the fallback, subject to a speed test from Trinidad and confirming Vultr's price.
+
+**Why:** TTD 600 covers a server at about USD 48 to 62 per month and leaves margin, which grows as small clients share a server.
+
+**Alternatives considered:** Linode, Hetzner, and Frappe Cloud. Frappe Cloud remains an option for the smallest clients.
+
+**Owner:** Kaleb
