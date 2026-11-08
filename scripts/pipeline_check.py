@@ -29,6 +29,20 @@ def records(base, auth, doctype):
     })
 
 
+def demos_not_queued(base, auth):
+    """Lead names the website flagged as waiting on a manual demo. None if comments aren't readable."""
+    try:
+        comments = get(base, auth, "frappe.client.get_list", {
+            "doctype": "Comment",
+            "fields": json.dumps(["reference_name"]),
+            "filters": json.dumps([["reference_doctype", "=", "Lead"], ["content", "like", "%DEMO NOT QUEUED%"]]),
+            "limit_page_length": 500,
+        })
+    except urllib.error.HTTPError:
+        return None
+    return {comment["reference_name"] for comment in comments}
+
+
 def age_days(timestamp):
     return (date.today() - date.fromisoformat(str(timestamp)[:10])).days
 
@@ -69,6 +83,18 @@ def main():
     print(f"PIPELINE CHECK {date.today().isoformat()}")
     print(f"Days to {DEADLINE.isoformat()} ({CLIENT_GOAL}-client goal): {(DEADLINE - date.today()).days}")
     print(f"Open leads: {len(open_leads)} | Not yet worked: {len(uncontacted)} | Open opportunities: {len(open_opportunities)}")
+
+    flagged = demos_not_queued(base, auth)
+    print("\nDEMOS NOT QUEUED (visitor is waiting, set up manually)")
+    if flagged is None:
+        print("- Can't check: give AIOS Read Only read access to Comment in ERPNext")
+    else:
+        waiting = [lead for lead in uncontacted if lead["name"] in flagged]
+        for lead in waiting:
+            contact = lead.get("mobile_no") or lead.get("phone") or lead.get("email_id") or "no contact details"
+            print(f"- {lead.get('company_name') or lead.get('lead_name')}: {contact}")
+        if not waiting:
+            print("- None")
 
     print(f"\nSTALE DEALS ({STALE_DAYS}+ days with no update)")
     for opportunity in stale_opportunities:
