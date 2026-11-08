@@ -85,3 +85,13 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** Finishing the Google Cloud OAuth setup now.
 
 **Owner:** Kaleb
+
+## 2026-11-08 - Use only the business Google Calendar for now
+
+**Decision:** Use the business Google Calendar as the only connected calendar for now. Personal Google and Zoho Calendar are not feeding in yet.
+
+**Why:** Kaleb's call.
+
+**Alternatives considered:** Fixing the personal Google and Zoho calendar shares first.
+
+**Owner:** Kaleb
