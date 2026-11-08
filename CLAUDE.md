@@ -41,7 +41,7 @@ Match the register in `references/voice.md`. Casual but professional. Short sent
 
 ## Connections
 
-Revenue is deposited into the business bank account and tracked in ERPNext Accounts. Customer communication is primarily on WhatsApp. Slack is available for internal communication as the team grows; email, social media, and Microsoft Teams support external business communication. ERPNext stores important business documents and manages projects and tasks. OneDrive stores meeting recordings and records, while Notion organizes notes. Email runs on Zoho Mail and the calendar is Google Calendar. ERPNext CRM and Projects are connected read-only; other systems are not yet connected. See `connections.md` and run /audit to check freshness.
+Revenue is deposited into the business bank account and tracked in ERPNext Accounts. Customer communication is primarily on WhatsApp. Slack is available for internal communication as the team grows; email, social media, and Microsoft Teams support external business communication. ERPNext stores important business documents and manages projects and tasks. OneDrive stores meeting recordings and records, while Notion organizes notes. Email runs on Zoho Mail and the calendar is Google Calendar. ERPNext CRM and Projects are connected read-only. Google Calendar is connected through the claude.ai connector, which can also create, edit, and delete events. Other systems are not yet connected. See `connections.md` and run /audit to check freshness.
 
 ## How you work with me
 

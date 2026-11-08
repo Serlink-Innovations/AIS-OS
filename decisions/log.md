@@ -65,3 +65,23 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** A third-party or local multi-account connector, which adds setup and another party with calendar access.
 
 **Owner:** Kaleb
+
+## 2026-11-08 - All connections use APIs, not MCPs
+
+**Decision:** Replace MCP connectors with direct API access. Google Calendar moves to a read-only OAuth script. The business Google account stays the calendar hub. This replaces only the connector part of the Google Calendar decision above.
+
+**Why:** Kaleb's call.
+
+**Alternatives considered:** Keeping Google Calendar on the claude.ai connector as an exception.
+
+**Owner:** Kaleb
+
+## 2026-11-08 - Keep Google Calendar on MCP for now
+
+**Decision:** Use the claude.ai Google Calendar connector for now. Park the read-only API script and its setup guide until the move to APIs is picked back up. This pauses the API-only decision above.
+
+**Why:** Kaleb's call.
+
+**Alternatives considered:** Finishing the Google Cloud OAuth setup now.
+
+**Owner:** Kaleb
