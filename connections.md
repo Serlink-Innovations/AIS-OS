@@ -6,11 +6,12 @@ Registry of every system your AIOS can reach. Filled by `/onboard` from Q4-Q7 an
 |---|---|---|---|---|---|
 | 1 | Revenue / Financials | Business bank account; ERPNext Accounts | not yet connected | — | — |
 | 2 | Customer interactions | WhatsApp | not yet connected | — | — |
-| 3 | Calendar | Not specified | not yet connected | — | — |
+| 3 | Calendar | Google Calendar (business account as hub; personal Google and Zoho Calendar feed into it) | not yet connected | — | — |
 | 4 | Communication | Slack; email; social media; Microsoft Teams | not yet connected | — | — |
-| 5 | Project / task tracking | ERPNext Project Management | not yet connected | — | — |
+| 5 | Project / task tracking | ERPNext Project Management | key+ref | Read-only API user, `.env` | 2026-11-08 |
 | 6 | Meeting intelligence | OneDrive for meeting recordings and records | not yet connected | — | — |
 | 7 | Knowledge / files | ERPNext; OneDrive; Notion | not yet connected | — | — |
+| 8 | Sales pipeline / CRM | ERPNext CRM (Lead, Opportunity, Customer, Quotation) | key+ref | Read-only API user, `.env` | 2026-11-08 |
 
 **Mechanism options:** `mcp` (MCP server), `script` (Python/Bash hitting an API, in `scripts/`), `export` (CSV/JSON dump pipeline), `key+ref` (`.env` key + `references/{tool}-api.md` guide), `not yet connected`.
 

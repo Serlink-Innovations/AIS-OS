@@ -45,3 +45,23 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Decision:** Adapt Herk-2's grill-me skill for the student kit and ship matching Claude/Codex packages. Save every answer to brainstorms/, preserve resumable Q&A history, and update canonical context only with confirmed facts during requested context-building sessions.
 
 **Why:** Onboarding is an initial snapshot. Ongoing interviews capture changing priorities, decisions, and preferences while keeping tentative ideas distinct from current business facts.
+
+## 2026-11-08 - Domégen counts toward the 10-client goal
+
+**Decision:** Count Domégen Gifts, Balloons, and Perfume as client 1 of 10.
+
+**Why:** It is a real customer as well as a business partner. Kaleb's call.
+
+**Alternatives considered:** Counting only new clients won after the goal started, which would have left the count at 0.
+
+**Owner:** Kaleb
+
+## 2026-11-08 - Google Calendar as the calendar hub
+
+**Decision:** Connect the AIOS to the business Google account only. Share the personal Google calendar into it and bring Zoho Calendar in through Zoho sync, or a private iCal feed if sync is unavailable.
+
+**Why:** Claude's built-in Google connector appears to support one Google login, and shared calendars are visible through that login. No third-party service needs access to the calendars.
+
+**Alternatives considered:** A third-party or local multi-account connector, which adds setup and another party with calendar access.
+
+**Owner:** Kaleb
