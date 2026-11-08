@@ -4,13 +4,13 @@ Registry of every system your AIOS can reach. Filled by `/onboard` from Q4-Q7 an
 
 | # | Domain | Tool | Mechanism | Auth | Last checked |
 |---|---|---|---|---|---|
-| 1 | Revenue / Financials | Business bank account; ERPNext Accounts | not yet connected | — | — |
+| 1 | Revenue / Financials | Business bank account (not connected); ERPNext Accounts (connected read-only) | key+ref (ERPNext only) | Read-only API user, `.env` | 2026-11-08 |
 | 2 | Customer interactions | WhatsApp | not yet connected | — | — |
 | 3 | Calendar | Google Calendar (business account only for now; personal Google and Zoho Calendar not feeding in yet) | mcp (claude.ai Google Calendar connector, interim) | claude.ai login, `serlinkinnovationsltd@gmail.com` | 2026-11-08 |
 | 4 | Communication | Slack; email; social media; Microsoft Teams | not yet connected | — | — |
 | 5 | Project / task tracking | ERPNext Project Management | key+ref | Read-only API user, `.env` | 2026-11-08 |
 | 6 | Meeting intelligence | OneDrive for meeting recordings and records | not yet connected | — | — |
-| 7 | Knowledge / files | ERPNext; OneDrive; Notion | not yet connected | — | — |
+| 7 | Knowledge / files | ERPNext Files and Wiki (connected read-only); OneDrive, Notion (not connected) | key+ref (ERPNext only) | Read-only API user, `.env` | 2026-11-08 |
 | 8 | Sales pipeline / CRM | ERPNext CRM (Lead, Opportunity, Customer, Quotation) | key+ref | Read-only API user, `.env` | 2026-11-08 |
 
 **Direction:** APIs are the long-term target. Google Calendar stays on MCP for now. The parked API script is `scripts/calendar_check.py`.

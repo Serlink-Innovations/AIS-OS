@@ -12,7 +12,8 @@ Serlink's self-hosted ERPNext. Verified 2026-11-08.
 ## Permissions
 - Read works on Lead, Opportunity, Customer, Quotation, Project, Task.
 - Write and delete are denied on those doctypes.
-- Sales Invoice returned HTTP 403 on 2026-11-08, so revenue is not yet readable.
+- Read also works on Sales Invoice, Sales Order, Payment Entry, Purchase Invoice, Journal Entry, GL Entry, Account, File, Wiki Page (checked 2026-11-08).
+- Write, delete, submit, and cancel are denied on Sales Invoice, Sales Order, Account, and File. Payment Entry, Purchase Invoice, Journal Entry, GL Entry, and Wiki Page had no records to test against on 2026-11-08.
 
 ## Common queries
 - Current user: `GET /api/method/frappe.auth.get_logged_user`
