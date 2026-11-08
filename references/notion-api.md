@@ -5,7 +5,7 @@ Internal integration `serlink-aios`. Verified 2026-11-08.
 ## Access
 - Token: `NOTION_API_KEY` in `.env`
 - Headers: `Authorization: Bearer <token>`, `Notion-Version: 2022-06-28`, `Content-Type: application/json`
-- The integration only sees pages shared with it. On 2026-11-08 that was 35 items.
+- The integration only sees pages shared with it. After cleanup on 2026-11-08 that was 15 items.
 - It can read and create content. Treat edits to existing pages as needing Kaleb's say-so.
 
 ## Where things go
@@ -23,4 +23,5 @@ Internal integration `serlink-aios`. Verified 2026-11-08.
 
 ## Gotchas
 - Internal integrations can't create top-level workspace pages. Use a database or page as the parent.
-- Much of the workspace is still Notion template content (cities, Bark, Wondertrust, and similar). Don't treat it as business data.
+- Notion's template content was cleared on 2026-11-08. Sales Wiki now holds Outreach Scripts, Playbook, Pitches, and OKRs.
+- To remove a page or database through the API, PATCH it with `{"archived": true}`. It goes to Notion Trash.
