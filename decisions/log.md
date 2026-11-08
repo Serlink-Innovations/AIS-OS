@@ -105,3 +105,13 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** The same scope with no limits, which left migration, customisation, and training open-ended.
 
 **Owner:** Kaleb
+
+## 2026-11-08 - TTD 5,000 covers one-time hosting setup
+
+**Decision:** The basic ERPNext price covers one-time hosting setup. If the system is not hosted locally, tell the client about the recurring hosting cost before they sign. This replaces the "hosting and upkeep are billed monthly" line in the entry offer decision above.
+
+**Why:** Kaleb's call. Local hosting has no recurring hosting bill, and cloud clients should know the ongoing cost up front.
+
+**Alternatives considered:** Billing hosting and upkeep monthly for every client.
+
+**Owner:** Kaleb
