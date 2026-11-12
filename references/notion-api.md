@@ -13,6 +13,9 @@ Internal integration `serlink-aios`. Verified 2026-11-08.
 - Outreach Scripts page: `412b33a9-6fcc-8113-baf3-d0bafd898b8a`
 - Projects database: `18db33a9-6fcc-80bc-815a-fd6aa9d3fa42`
 - Meeting Notes database: `18db33a9-6fcc-80bb-877f-da2b83c091ff`
+- Client Deployments database: `416b33a9-6fcc-81f4-ad98-e2a82a1f0c6a` (under Business Operations Inventory). One row per client, non-secret ERPNext toolkit inputs.
+- Deployment Users database: `416b33a9-6fcc-818d-b095-fc4fc1b47539`. Users per client, linked by the `Client` relation.
+- Export to toolkit files with `python scripts/deploy_config.py export <slug> [--push]`. Output goes to `~/.serlink/clients/`, never this repo. Never store secrets in Notion.
 
 ## Common queries
 - Who am I: `GET https://api.notion.com/v1/users/me`

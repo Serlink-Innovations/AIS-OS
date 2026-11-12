@@ -125,3 +125,33 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** Linode, Hetzner, and Frappe Cloud. Frappe Cloud remains an option for the smallest clients.
 
 **Owner:** Kaleb
+
+## 2026-11-09 - ERPNext setup payment terms: 50% upfront, 50% at go-live (trial)
+
+**Decision:** ERPNext setup is billed 50% upfront and 50% at go-live. For the TTD 5,000 entry offer, that is TTD 2,500 to start and TTD 2,500 at go-live. These terms are a trial. Review them after the first 2 or 3 clients.
+
+**Why:** Kaleb wants to see how these terms work in practice. First used in the RRINC LTD proposal.
+
+**Alternatives considered:** None recorded.
+
+**Owner:** Kaleb
+
+## 2026-11-11 - Cloud hosting breakdown in every proposal, with yearly price review
+
+**Decision:** Every proposal that offers cloud hosting shows the monthly and yearly price and what the price covers (server, backups, updates, monitoring), using the block in `references/erpnext-pricing.md`. Server cost and margin are never shown to clients. The price is fixed for the first 12 months, then reviewed once a year with 30 days' notice. Before each proposal, run `scripts/hosting_price.py` to check the price against the live USD to TTD rate and current server cost.
+
+**Why:** Kaleb wants the breakdown in proposals and the price to stay accurate as server costs and exchange rates change. A yearly review protects the margin without surprising clients mid-year.
+
+**Alternatives considered:** A fixed price with no review clause. A price linked directly to the exchange rate each month, which would be harder for clients to budget for.
+
+**Owner:** Kaleb
+
+## 2026-11-11 - ERPNext v16 is the default version for new deployments
+
+**Decision:** New client deployments use the toolkit's `v16` profile (Frappe/ERPNext v16). `v15` stays available only by exception. `scripts/deploy_config.py` defaults to v16, and so does the Notion Client Deployments database.
+
+**Why:** Kaleb's call: v16 is the main version moving forward. The toolkit marks v16 as "supported, not field-tested", so the first v16 client deployment needs a full staging run (dry run, install, verify) before go-live.
+
+**Alternatives considered:** Staying on v15, the toolkit's own default.
+
+**Owner:** Kaleb

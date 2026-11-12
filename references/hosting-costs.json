@@ -1,0 +1,12 @@
+{
+  "_note": "Inputs for scripts/hosting_price.py. Update when a server price changes. See references/erpnext-pricing.md.",
+  "last_checked": "2026-11-11",
+  "client_price_ttd_per_month": 600,
+  "server_usd_per_month": { "low": 48, "high": 62 },
+  "server_provider": "Vultr Miami (first choice), DigitalOcean (fallback)",
+  "clients_per_server": 1,
+  "fallback_usd_to_ttd": 6.78,
+  "fx_buffer_pct": 2,
+  "min_margin_pct": 30,
+  "round_price_to_ttd": 50
+}
