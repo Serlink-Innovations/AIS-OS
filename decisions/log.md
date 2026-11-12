@@ -155,3 +155,13 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** Staying on v15, the toolkit's own default.
 
 **Owner:** Kaleb
+
+## 2026-11-11 - Real client data allowed in demos, with consent and limits
+
+**Decision:** Clients may test demos with their own data. Products, suppliers and business customers can be used freely. Individual customers only if those people have agreed, or with made-up names. Names and contact details only, and never ID numbers, bank or card details, or other sensitive information. Unused role logins are disabled and login lockout is turned on. Demos are deleted at expiry and never moved into a live system. Proposals state where cloud hosting stores data (United States, Miami), and that local hosting keeps data in T&T.
+
+**Why:** Kaleb's call, so clients can test with real workflows. Section 6 of the Data Protection Act (the General Privacy Principles) is in force and applies to anyone storing another person's personal information, including Serlink. Details are in `references/data-protection-tt.md`.
+
+**Alternatives considered:** Sample data only, which is safer but a weaker trial. Allowing real data without conditions, which breaks the consent and safeguard principles.
+
+**Owner:** Kaleb

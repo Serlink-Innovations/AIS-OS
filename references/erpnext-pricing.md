@@ -32,6 +32,14 @@ Paste this into the Investment section. Fill in `{price}` and `{annual}` from th
 
 > **Local hosting: no monthly hosting fee.** The system runs on a dedicated PC at your location, bought by you. It only works on-site, and ongoing updates and backups are covered by a separate maintenance plan.
 
+## Making the proposal PDF
+
+1. Copy the last proposal's content file (for example `~/.serlink/proposals/rrinc/rrinc-erpnext-proposal.json`) to `~/.serlink/proposals/<client>/`. Client files stay out of this repo because the remote is public.
+2. Update the client details, what we heard, scope, timeline, demo access and the investment (prices from this file, after the hosting check).
+3. Run `python scripts/proposal_pdf.py ~/.serlink/proposals/<client>/<file>.json --out ~/.serlink/proposals/<client>/<Client>-ERPNext-Proposal.pdf`.
+4. Demo access: show the address, the contact login and the job-role logins. The password row must say "Sent separately by email". The script refuses to build if a password row has a value. Send the password by email only.
+5. Kaleb reviews the PDF before it goes to the client.
+
 ## How the hosting price is built (internal only)
 
 - Server: USD 48 to 62 per month (Vultr Miami first choice, DigitalOcean fallback).

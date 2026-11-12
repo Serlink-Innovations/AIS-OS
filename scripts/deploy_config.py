@@ -2,12 +2,17 @@
 
 Usage:
   python scripts/deploy_config.py export <slug>           # writes client + users JSON locally
-  python scripts/deploy_config.py export <slug> --push    # also copies to the deploy server and runs toolkit validate
+  python scripts/deploy_config.py export <slug> --push    # also copies to the demo VM and runs toolkit validate
+  python scripts/deploy_config.py export <slug> --push --host user@vps [--key ~/.ssh/key]
+
+Deploying to a client VPS: export, then from the toolkit repo run
+  ./ship.sh user@vps --client ~/.serlink/clients/<slug>.json --users ~/.serlink/clients/<slug>.users.json
+Anything still empty is asked for on the server, so gaps in Notion do not block the deploy.
 
 Source: Notion "Client Deployments" and "Deployment Users" databases (see references/notion-api.md).
 Output: ~/.serlink/clients/<slug>.json and <slug>.users.json. Kept OUT of this repo on purpose:
 the AIOS remote is public, and client data must never be committed.
-Secrets are never read or written. They live on the server in /etc/serlink/<slug>.secrets.
+Secrets are never read or written. They live on the server in /etc/business-suite/<slug>.secrets.
 """
 import argparse, datetime, json, pathlib, subprocess, sys, urllib.request
 
@@ -15,10 +20,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEPLOYMENTS_DB = "416b33a9-6fcc-81f4-ad98-e2a82a1f0c6a"
 USERS_DB = "416b33a9-6fcc-818d-b095-fc4fc1b47539"
 OUT = pathlib.Path.home() / ".serlink" / "clients"
-SSH = ["-i", str(pathlib.Path.home() / ".ssh" / "serlink_demo_vm"),
-       "-o", f"UserKnownHostsFile={pathlib.Path.home() / '.ssh' / 'known_hosts_serlink'}",
-       "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
-HOST = "serlink@192.168.0.50"
+DEMO_KEY = pathlib.Path.home() / ".ssh" / "serlink_demo_vm"
+DEMO_HOST = "serlink@192.168.0.50"
 SERVER_CLIENTS = "/opt/serlink/clients"
 TOOLKIT = "/opt/serlink/toolkit"
 
@@ -71,12 +74,13 @@ def build(slug):
         "industry": p["Industry"],
         "deployment": {
             "method": p["Method"] or "docker",
+            "purpose": "production",
             "site_hostname": p["Site hostname"],
             "admin_email": p["Admin email"],
             "version_profile": p["Version profile"] or "v16",
             "https": https,
             "include_hrms": bool(p["Include HRMS"]),
-            "secrets_file": f"/etc/serlink/{slug}.secrets",
+            "secrets_file": f"/etc/business-suite/{slug}.secrets",
             "http_port": 8080,
             "app_repo": "",
             "app_ref": "",
@@ -148,8 +152,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=["export"])
     ap.add_argument("slug")
-    ap.add_argument("--push", action="store_true", help="Copy to the deploy server and run toolkit validate")
+    ap.add_argument("--push", action="store_true", help="Copy to the server and run toolkit validate")
+    ap.add_argument("--host", default=DEMO_HOST, help=f"SSH target for --push (default {DEMO_HOST}, the demo VM)")
+    ap.add_argument("--key", help="SSH key for --host (default: the demo VM key for the demo VM, else your SSH config)")
     a = ap.parse_args()
+    HOST = a.host
+    key = a.key or (str(DEMO_KEY) if a.host == DEMO_HOST else None)
+    SSH = (["-i", key] if key else []) + ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
+    if a.host == DEMO_HOST:
+        SSH += ["-o", f"UserKnownHostsFile={pathlib.Path.home() / '.ssh' / 'known_hosts_serlink'}"]
 
     row, client, users = build(a.slug)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -166,12 +177,13 @@ def main():
         tmp = f"/tmp/serlink-{a.slug}"
         subprocess.run(["ssh", *SSH, HOST, f"mkdir -p {tmp}"], check=True, stdin=subprocess.DEVNULL)
         subprocess.run(["scp", *SSH, str(cf), str(uf), f"{HOST}:{tmp}/"], check=True, stdin=subprocess.DEVNULL)
-        remote = (f"sudo -n install -m 600 -o root -g root {tmp}/{a.slug}.json {tmp}/{a.slug}.users.json {SERVER_CLIENTS}/ "
+        remote = (f"sudo -n install -d -m 700 {SERVER_CLIENTS} && sudo -n install -m 600 -o root -g root {tmp}/{a.slug}.json {tmp}/{a.slug}.users.json {SERVER_CLIENTS}/ "
                   f"&& rm -rf {tmp} && cd {TOOLKIT} && sudo -n ./toolkit validate --client {SERVER_CLIENTS}/{a.slug}.json")
         res = subprocess.run(["ssh", *SSH, HOST, remote], stdin=subprocess.DEVNULL)
         print(f"Copied to {SERVER_CLIENTS}/ on the deploy server.")
         if res.returncode != 0:
-            sys.exit("toolkit validate reported problems (see above). Fix them in Notion and export again.")
+            sys.exit("toolkit validate reported problems (see above). Fix them in Notion and export again, "
+                     f"or fill them in on the server: sudo {TOOLKIT}/toolkit deploy --client {SERVER_CLIENTS}/{a.slug}.json")
         notion(f"pages/{row['id']}", {"properties": {
             "Last exported": {"date": {"start": datetime.date.today().isoformat()}}}}, "PATCH")
         print("Validated. Last exported date updated in Notion.")

@@ -15,6 +15,9 @@ Serlink's self-hosted ERPNext. Verified 2026-11-08.
 - Read also works on Sales Invoice, Sales Order, Payment Entry, Purchase Invoice, Journal Entry, GL Entry, Account, File, Wiki Page (checked 2026-11-08).
 - Write, delete, submit, and cancel are denied on Sales Invoice, Sales Order, Account, and File. Payment Entry, Purchase Invoice, Journal Entry, GL Entry, and Wiki Page had no records to test against on 2026-11-08.
 
+- Exception (granted by Kaleb 2026-11-11): Read, Write and Create on Email Template. No Delete. Everything else stays read-only.
+- Send requests with a `User-Agent` header (for example `serlink-aios/1.0`). Cloudflare blocks Python's default agent with error 1010.
+
 ## Common queries
 - Current user: `GET /api/method/frappe.auth.get_logged_user`
 - Count: `GET /api/method/frappe.client.get_count?doctype=Lead`
