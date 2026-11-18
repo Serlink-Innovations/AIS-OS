@@ -2,12 +2,40 @@
 
 Source of truth for pricing in proposals. Decisions behind these numbers are in `decisions/log.md`.
 
-## Current prices
+## Current prices (TTD, before VAT)
 
-- Setup: TTD 5,000 one-time. Entry scope limits are in `decisions/log.md` (2026-11-08).
-- Payment terms: 50% to start, 50% at go-live (trial terms, review after 2 or 3 clients).
-- Cloud hosting: TTD 600 per month (TTD 7,200 per year).
-- Local hosting: no monthly hosting fee. Maintenance is a separate plan.
+The item list lives in `references/erpnext-services.json` and loads into ERPNext's Standard Selling price list with `python scripts/erpnext_price_list.py` (dry run, then `--apply`).
+
+**Setup packages**
+- Starter: TTD 5,000. Founding price for the first 5 clients, then TTD 6,500. Scope limits are in `decisions/log.md` (2026-11-08).
+- Growth: from TTD 12,000 (up to 15). Up to 15 users, stock, buying and selling, plus POS or HR, 8 hours of training, 5 print formats, 1 custom report, 60 days of support.
+- Business: from TTD 25,000, quoted. Multi-company, manufacturing, payroll, integrations.
+
+**Add-ons**
+- Consulting and customisation: TTD 250 per hour.
+- Extra training: TTD 300 per hour.
+- Custom report: TTD 750 to 1,500.
+- Extra print format: TTD 400.
+- T&T payroll setup (NIS, PAYE, Health Surcharge): TTD 2,500.
+
+**Monthly support plans (cloud or local)**
+- Care: TTD 400. 2 hours, reply within 2 business days.
+- Standard: TTD 900. 5 hours, next business day.
+- Priority: TTD 1,750. 10 hours, same business day.
+- Unused hours do not roll over.
+
+**Hosting**
+- Cloud hosting: TTD 650 per month (TTD 7,800 per year) for new proposals. RRINC LTD keeps TTD 600 for its first 12 months.
+- Legacy items stay active in ERPNext: `SRLK-ERP-SETUP` (TTD 5,000) and `SRLK-ERP-MTHLY-MAINT` (TTD 600). Use them for RRINC LTD's quotation and invoices. New clients get the `SRLK-ERP-*` items in `references/erpnext-services.json`.
+- Local hosting: no monthly hosting fee. Pair it with a support plan.
+
+**Terms**
+- Payment: 50% to start, 50% at go-live (trial terms, review after 2 or 3 clients).
+- VAT: Serlink is VAT registered. Prices are before VAT; add VAT at 12.5% and show it as its own line.
+
+## US prices (reference only, not loaded into ERPNext)
+
+For when Serlink registers in the US. Starter USD 2,000, Growth USD 4,500, Business from USD 8,000, USD 75 per hour, hosting USD 120 per month. US ERPNext partners charge USD 2,000 to 6,000 for starter packages and USD 100 to 250 per hour (market check 2026-11-12).
 
 ## Before every proposal with cloud hosting
 

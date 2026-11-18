@@ -16,6 +16,7 @@ Serlink's self-hosted ERPNext. Verified 2026-11-08.
 - Write, delete, submit, and cancel are denied on Sales Invoice, Sales Order, Account, and File. Payment Entry, Purchase Invoice, Journal Entry, GL Entry, and Wiki Page had no records to test against on 2026-11-08.
 
 - Exception (granted by Kaleb 2026-11-11): Read, Write and Create on Email Template. No Delete. Everything else stays read-only.
+- Exception (granted by Kaleb 2026-11-12): Read, Write and Create on Item and Item Price, Read on Price List, for `scripts/erpnext_price_list.py`. No Delete. Company and tax templates are still denied.
 - Send requests with a `User-Agent` header (for example `serlink-aios/1.0`). Cloudflare blocks Python's default agent with error 1010.
 
 ## Common queries

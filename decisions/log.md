@@ -165,3 +165,23 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** Sample data only, which is safer but a weaker trial. Allowing real data without conditions, which breaks the consent and safeguard principles.
 
 **Owner:** Kaleb
+
+## 2026-11-12 - ERPNext price list with three packages, add-ons and support plans
+
+**Decision:** Price ERPNext as three setup packages (Starter TTD 5,000 founding price for the first 5 clients then TTD 6,500, Growth from TTD 12,000, Business from TTD 25,000), add-ons (TTD 250 per hour, training TTD 300 per hour, custom report TTD 750 to 1,500, print format TTD 400, T&T payroll TTD 2,500) and monthly support plans (Care TTD 400, Standard TTD 900, Priority TTD 1,750). New cloud hosting proposals are TTD 650 per month. RRINC LTD keeps TTD 600 for its first 12 months. All prices are before VAT. The catalog is in `references/erpnext-services.json` and loads into ERPNext's Standard Selling price list.
+
+**Why:** A market check on 2026-11-12 found no published ERPNext prices in T&T. US partners charge USD 2,000 to 6,000 for starter packages and USD 100 to 250 per hour. With the toolkit, a Starter setup takes 1 or 2 weekend days, so TTD 5,000 is about TTD 310 to 625 per hour and still pays. Hosting at TTD 600 fell to a 28.5% margin on a USD 62 server, below the 30% floor. One package left no next step and no prices for out-of-scope work or ongoing support.
+
+**Alternatives considered:** Keeping the single TTD 5,000 package and quoting everything else by hand. A USD price list in ERPNext now, which is parked until a US registration is decided (US reference prices are in `references/erpnext-pricing.md`).
+
+**Owner:** Kaleb
+
+## 2026-11-15 - ERPNext stays the main goal; websites are a side project
+
+**Decision:** ERPNext remains the company's main focus and the target for the 10-client goal. Small-business websites run as a lean side project while waiting to close the first ERPNext client. Start with TT food vendors and restaurants on one reusable Food & Menu template, plus one demo. The project lives outside the AIOS at `Business Software/serlink-sites`, with its own repo. US niches are parked, except Caribbean businesses abroad reached through Kaleb's network.
+
+**Why:** Kaleb's call. A review of the Website Niches Guide on 2026-11-15 found real need in T&T (many small firms run only on social media, and the USD shortage favours a local provider billing in TTD). Plain brochure sites in the US are being undercut by AI site builders. Food, shop and salon sites can lead into ERPNext later (POS, inventory, orders).
+
+**Alternatives considered:** Following the guide's full 30-day plan in both markets, which would compete with ERPNext for time before the 2026-12-12 deadline. Counting website clients toward the 10, which was not chosen for now.
+
+**Owner:** Kaleb

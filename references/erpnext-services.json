@@ -1,0 +1,32 @@
+{
+  "_note": "ERPNext service catalog. Loaded into ERPNext by scripts/erpnext_price_list.py. Prices are TTD, before VAT. Change prices here, log the decision, then re-run the script.",
+  "last_updated": "2026-11-12",
+  "price_list": "Standard Selling",
+  "item_group": "Services",
+  "items": [
+    {"code": "SRLK-ERP-STARTER", "name": "ERPNext Starter Setup", "uom": "Nos", "rate": 5000,
+     "description": "1 company, up to 5 users. Migration of customers, items and opening balances from the Serlink template. Up to 4 hours of training, 2 print formats, 5 custom fields. 30 days of support after go-live. Includes one-time hosting setup. Founding price for the first 5 clients, then TTD 6,500."},
+    {"code": "SRLK-ERP-GROWTH", "name": "ERPNext Growth Setup", "uom": "Nos", "rate": 12000,
+     "description": "From TTD 12,000. Up to 15 users. Stock, buying and selling, plus POS or HR. Up to 8 hours of training, 5 print formats, 1 custom report. 60 days of support after go-live."},
+    {"code": "SRLK-ERP-BUSINESS", "name": "ERPNext Business Setup", "uom": "Nos", "rate": 25000,
+     "description": "From TTD 25,000, quoted per client. Multiple companies, manufacturing, payroll, integrations."},
+    {"code": "SRLK-ERP-HOUR", "name": "ERPNext Consulting and Customisation", "uom": "Hour", "rate": 250,
+     "description": "Work outside package scope, per hour."},
+    {"code": "SRLK-ERP-TRAINING", "name": "ERPNext Additional Training", "uom": "Hour", "rate": 300,
+     "description": "Training beyond the hours included in a package, per hour."},
+    {"code": "SRLK-ERP-REPORT", "name": "ERPNext Custom Report", "uom": "Nos", "rate": 750,
+     "description": "From TTD 750, up to TTD 1,500 depending on complexity."},
+    {"code": "SRLK-ERP-PRINT-FORMAT", "name": "ERPNext Additional Print Format", "uom": "Nos", "rate": 400,
+     "description": "One print format beyond package limits."},
+    {"code": "SRLK-ERP-TT-PAYROLL", "name": "ERPNext T&T Payroll Setup", "uom": "Nos", "rate": 2500,
+     "description": "Payroll setup for NIS, PAYE and Health Surcharge."},
+    {"code": "SRLK-ERP-SUPPORT-CARE", "name": "ERPNext Care Support Plan (monthly)", "uom": "Nos", "rate": 400,
+     "description": "Per month. 2 support hours. Reply within 2 business days. Unused hours do not roll over."},
+    {"code": "SRLK-ERP-SUPPORT-STANDARD", "name": "ERPNext Standard Support Plan (monthly)", "uom": "Nos", "rate": 900,
+     "description": "Per month. 5 support hours. Reply next business day. Unused hours do not roll over."},
+    {"code": "SRLK-ERP-SUPPORT-PRIORITY", "name": "ERPNext Priority Support Plan (monthly)", "uom": "Nos", "rate": 1750,
+     "description": "Per month. 10 support hours. Same business day reply. Unused hours do not roll over."},
+    {"code": "SRLK-ERP-HOSTING", "name": "ERPNext Cloud Hosting (monthly)", "uom": "Nos", "rate": 650,
+     "description": "Per month. Cloud server, automatic backups, ERPNext and security updates, monitoring. Server in the United States (Miami)."}
+  ]
+}
