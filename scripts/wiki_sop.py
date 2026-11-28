@@ -1,7 +1,9 @@
 """Publish version-controlled SOPs from references/sops/ to the ERPNext Wiki.
 
 The Markdown sources in git are the master copies. The Wiki holds the published copies,
-arranged as  SOPs > <wiki_group> > "<ID>: <Title>",  plus an "SOP Register" page in SOPs.
+in a dedicated space (default "Standard Operating Procedures") arranged as
+<wiki_group> > "<ID>: <Title>", plus an "SOP Register" page at the top. In a shared space
+(for example "Wiki") everything sits under an "SOPs" group instead.
 Publishing goes through one Wiki Change Request, so the Wiki keeps its own review and
 revision history. The script opens and submits it; Kaleb approves and merges it.
 
@@ -16,9 +18,13 @@ With --apply it also refuses uncommitted sources or an already-open Change Reque
 title, then opens one Change Request with every SOP that changed (and the register), submits it
 for review, and stops. It never approves, merges or deletes.
 
+--retire-from <space> opens a Change Request that deletes the "SOPs" group (and every page under it)
+from that space. It refuses unless every SOP is live and current in the target space first.
+
 Usage:
-  python scripts/wiki_sop.py --all [--apply]
+  python scripts/wiki_sop.py --all [--space "<name>"] [--apply]
   python scripts/wiki_sop.py references/sops/SOP-IT-001-server-migration.md [...] [--apply]
+  python scripts/wiki_sop.py --all --retire-from Wiki [--apply]
 """
 import json
 import re
@@ -34,7 +40,7 @@ from erpnext_check import ENV_PATH, load_env
 ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT / "references" / "sops"
 OUT_DIR = SRC_DIR / "wiki"
-SPACE_NAME = "Wiki"
+DEFAULT_SPACE = "Standard Operating Procedures"
 SOP_GROUP = "SOPs"
 REGISTER_TITLE = "SOP Register"
 CR_API = "/api/method/wiki.frappe_wiki.doctype.wiki_change_request.wiki_change_request."
@@ -150,14 +156,15 @@ class Wiki:
         return self.call("/api/resource/" + urllib.parse.quote(doctype),
                          {"filters": json.dumps(filters), "fields": json.dumps(fields)})["data"]
 
-    def space(self):
-        spaces = self.find("Wiki Space", [["space_name", "=", SPACE_NAME]], ["name", "root_group"])
+    def space(self, space_name):
+        spaces = self.find("Wiki Space", [["space_name", "=", space_name]], ["name", "root_group"])
         if not spaces:
-            sys.exit(f"Wiki Space '{SPACE_NAME}' not found.")
+            sys.exit(f"Wiki Space '{space_name}' not found, or the AIOS user has no access to it. "
+                     "Create it, allow contributions, and give the AIOS user's role Read access.")
         return spaces[0]
 
-    def live(self, first_line):
-        pages = self.find("Wiki Document", [["content", "like", f"{first_line}%"]],
+    def live(self, first_line, space_id):
+        pages = self.find("Wiki Document", [["content", "like", f"{first_line}%"], ["wiki_space", "=", space_id]],
                           ["name", "title", "route", "content", "doc_key"])
         return pages[0] if pages else None
 
@@ -186,16 +193,39 @@ def compare(label, live, page, version=None):
 
 # ---------- Change Request ----------
 
-def publish(wiki, changes, cr_title):
-    space = wiki.space()
+def open_cr(wiki, space, cr_title):
     for cr in wiki.rpc("list_change_requests", wiki_space=space["name"]) or []:
         if cr.get("title") == cr_title and cr.get("status") in OPEN_STATUSES:
             sys.exit(f"  refused: Change Request {cr['name']} '{cr_title}' is already {cr['status']}.")
-
     cr = wiki.rpc("create_change_request", wiki_space=space["name"], title=cr_title,
                   description=f"Published from git (commit {git('rev-parse', '--short', 'HEAD')}) by scripts/wiki_sop.py.")
-    name = cr["name"]
-    print(f"  opened Change Request {name}")
+    print(f"  opened Change Request {cr['name']} in '{space['label']}'")
+    return cr["name"]
+
+
+def retire(wiki, space):
+    name = open_cr(wiki, space, f"Retire {SOP_GROUP} group (moved to {space['target']})")
+    try:
+        tree = wiki.rpc("get_cr_tree", name=name)
+        group = next((n for n in tree["children"] if n.get("is_group") and n.get("title") == SOP_GROUP), None)
+        if not group:
+            wiki.rpc("archive_change_request", name=name)
+            sys.exit(f"  no '{SOP_GROUP}' group in '{space['label']}'. Archived {name}.")
+        wiki.rpc("delete_cr_page", name=name, doc_key=group["doc_key"])
+        print(f"  removed group '{SOP_GROUP}' and everything under it")
+        wiki.rpc("submit_change_request", name=name)
+        print(f"  submitted {name} for review. Approve and merge it in the Wiki.")
+    except urllib.error.HTTPError as error:
+        print(f"  failed inside Change Request {name}: HTTP {error.code} {error.read().decode(errors='replace')[:300]}")
+        wiki.rpc("archive_change_request", name=name)
+        sys.exit(1)
+
+
+def publish(wiki, space, changes, cr_title, top_group):
+    for cr in wiki.rpc("list_change_requests", wiki_space=space["name"]) or []:
+        if cr.get("title") == cr_title and cr.get("status") in OPEN_STATUSES:
+            sys.exit(f"  refused: Change Request {cr['name']} '{cr_title}' is already {cr['status']}.")
+    name = open_cr(wiki, space, cr_title)
     try:
         tree = wiki.rpc("get_cr_tree", name=name)
         root_key = tree.get("root_group") or wiki.find(
@@ -218,7 +248,7 @@ def publish(wiki, changes, cr_title):
             print(f"  added group '{title}'")
             return key
 
-        sops_key = group(SOP_GROUP, root_key)
+        sops_key = group(top_group, root_key) if top_group else root_key
         for title, group_name, page, live in changes:
             parent = sops_key if group_name is None else group(group_name, sops_key)
             if live and live.get("doc_key") in nodes:
@@ -248,6 +278,11 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     args = sys.argv[1:]
     apply = "--apply" in args
+    space_name = args[args.index("--space") + 1] if "--space" in args else DEFAULT_SPACE
+    retire_from = args[args.index("--retire-from") + 1] if "--retire-from" in args else None
+    if retire_from and retire_from == space_name:
+        sys.exit("--retire-from must name a different space from --space, or it would delete the live SOPs.")
+    top_group = SOP_GROUP if space_name != DEFAULT_SPACE else None
     if "--all" in args:
         paths = sorted(SRC_DIR.glob("SOP-*.md"))
     else:
@@ -268,22 +303,33 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     print("APPLYING" if apply else "DRY RUN (pass --apply to open a Change Request)")
     wiki = Wiki()
+    space = wiki.space(space_name)
+    space["label"] = space_name
     changes = []
     try:
         for meta, body in sops:
             page = build(meta, body)
             (OUT_DIR / f"{meta['id']}.md").write_text(page, encoding="utf-8", newline="\n")
-            live = compare(f"{meta['id']} v{meta['version']}", wiki.live(f"# {meta['id']}:"), page, meta["version"])
+            live = compare(f"{meta['id']} v{meta['version']}", wiki.live(f"# {meta['id']}:", space["name"]), page, meta["version"])
             if live is not None:
                 changes.append((f"{meta['id']}: {meta['title']}", meta["wiki_group"], page, live))
         register = build_register(every)
         (OUT_DIR / "SOP-Register.md").write_text(register, encoding="utf-8", newline="\n")
-        live = compare(REGISTER_TITLE, wiki.live("# SOP Register"), register)
+        live = compare(REGISTER_TITLE, wiki.live("# SOP Register", space["name"]), register)
         if live is not None:
             changes.append((REGISTER_TITLE, None, register, live))
     except urllib.error.HTTPError as error:
         sys.exit(f"Cannot read the Wiki (HTTP {error.code}).")
 
+    if retire_from:
+        if changes:
+            sys.exit(f"  refused: publish and merge every SOP in '{space_name}' before retiring '{retire_from}'.")
+        old = wiki.space(retire_from)
+        old.update(label=retire_from, target=space_name)
+        print(f"  all SOPs are current in '{space_name}'. Ready to retire the {SOP_GROUP} group in '{retire_from}'.")
+        if apply:
+            retire(wiki, old)
+        return
     if not changes:
         print("  nothing to publish")
         return
@@ -297,7 +343,7 @@ def main():
     print(f"  Change Request title: {cr_title}")
     if apply:
         try:
-            publish(wiki, changes, cr_title)
+            publish(wiki, space, changes, cr_title, top_group)
         except urllib.error.HTTPError as error:
             sys.exit(f"Wiki refused (HTTP {error.code}): {error.read().decode(errors='replace')[:300]}")
 
