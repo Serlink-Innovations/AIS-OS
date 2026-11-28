@@ -3,9 +3,12 @@
 The Markdown sources in git are the master copies. The Wiki holds the published copies in the
 "standard-operating-procedures" space, using the house layout:
 
-  SOP-BD-01: Business Development Workflow      parent page: header, PURPOSE, SCOPE, core sections,
-    SOP-BD-01.1: Daily Operations               list of parts, DOCUMENT CONTROL, approval
-    SOP-BD-01.2: ...                            part pages: the procedure sections
+  SOP-BD-01: Business Development Workflow      group (a sidebar folder; groups show no content, and
+                                                only groups may have children)
+    SOP-BD-01.0: Overview                       header, PURPOSE, SCOPE, core sections, list of parts,
+                                                DOCUMENT CONTROL, approval
+    SOP-BD-01.1: Daily Operations               part pages: the procedure sections
+    SOP-BD-01.2: ...
 
 Publishing goes through one Wiki Change Request, so the Wiki keeps its own review and revision
 history. The script opens and submits it; Kaleb approves and merges it. It never approves or merges.
@@ -142,11 +145,12 @@ def pages(sop):
     control = (f"## {last}. DOCUMENT CONTROL\n\n{DOC_CONTROL.format(path=meta['_path'])}\n\n{sop['history'].strip()}\n\n"
                "### Approval\n\n| Approved By | Position | Date |\n| --- | --- | --- |\n|  |  |  |\n\n"
                f"**END OF {meta['id']}**")
-    parent = f"{header}\n\n{core}\n\n" + (f"**Parts**\n\n{part_list}\n\n" if parts else "") + control + "\n"
-    result = [{"key": "parent", "number": 0, "title": f"{meta['id']}: {meta['title']}", "content": parent}]
+    overview = f"{header}\n\n{core}\n\n" + (f"**Parts**\n\n{part_list}\n\n" if parts else "") + control + "\n"
+    result = [{"key": "parent", "number": None, "title": f"{meta['id']}: {meta['title']}", "content": "", "group": True},
+              {"key": "part.0", "number": 0, "title": f"{meta['id']}.0: Overview", "content": overview}]
     for n, t, secs in parts:
         intro = (f"*Part {n} of {meta['id']}: {meta['title']}, version {meta['version']}. "
-                 "Purpose, scope and document control are on the parent page.*")
+                 f"Purpose, scope and document control are in {meta['id']}.0: Overview.*")
         content = intro + "\n\n" + "\n\n".join(sections[s][1] for s in secs) + "\n"
         result.append({"key": f"part.{n}", "number": n, "title": f"{meta['id']}.{n}: {t}", "content": content})
     return result
@@ -192,8 +196,9 @@ class Wiki:
         return dict(spaces[0], label=space_name)
 
     def documents(self, space_id):
-        return self.find("Wiki Document", [["wiki_space", "=", space_id], ["is_group", "=", 0]],
-                         ["name", "title", "route", "content", "doc_key", "parent_wiki_document"])
+        docs = self.find("Wiki Document", [["wiki_space", "=", space_id]],
+                         ["name", "title", "route", "content", "doc_key", "parent_wiki_document", "is_group"])
+        return [d for d in docs if d["parent_wiki_document"]]
 
 
 def live_version(content):
@@ -206,8 +211,6 @@ def plan(sop, docs):
     """Match source pages to live pages. Returns (actions, deletions). Exits on a version conflict."""
     meta = sop["meta"]
     ids = [meta["id"]] + ([meta["replaces"]] if meta.get("replaces") else [])
-    by_name = {d["name"]: d for d in docs}
-
     def match(prefix_suffix):
         for sop_id in ids:
             for d in docs:
@@ -219,13 +222,15 @@ def plan(sop, docs):
     for page in pages(sop):
         live = match(":") if page["key"] == "parent" else match(f".{page['number']}:")
         state = "new" if not live else ("current" if (live["content"] or "").strip() == page["content"].strip()
-                                        and live["title"] == page["title"] else "update")
+                                        and live["title"] == page["title"]
+                                        and bool(live["is_group"]) == bool(page.get("group")) else "update")
         actions.append(dict(page, live=live, state=state))
 
     parent_live = actions[0]["live"]
     changed = [a for a in actions if a["state"] != "current"]
-    if parent_live and changed:
-        lv = live_version(parent_live["content"])
+    version_page = actions[1]["live"] or parent_live
+    if version_page and changed:
+        lv = live_version(version_page["content"])
         if lv and version_tuple(meta["version"]) < version_tuple(lv):
             sys.exit(f"  {meta['id']}: refused, Wiki has v{lv}, newer than git v{meta['version']}.")
         if lv == meta["version"]:
@@ -291,7 +296,7 @@ def publish(wiki, space, work, cr_title):
                 if live and live["doc_key"] in where:
                     key = live["doc_key"]
                     if a["state"] != "current":
-                        fields = {"title": a["title"], "content": a["content"]}
+                        fields = {"title": a["title"], "content": a["content"], "is_group": int(bool(a.get("group")))}
                         if live["title"] != a["title"]:
                             fields["slug"] = slugify(a["title"])
                         wiki.rpc("update_cr_page", name=name, doc_key=key, fields=fields)
@@ -301,7 +306,8 @@ def publish(wiki, space, work, cr_title):
                         print(f"  moved '{a['title']}'")
                 else:
                     key = wiki.rpc("create_cr_page", name=name, parent_key=target_parent, title=a["title"],
-                                   slug=slugify(a["title"]), content=a["content"], is_published=1)
+                                   slug=slugify(a["title"]), content=a["content"], is_published=1,
+                                   is_group=int(bool(a.get("group"))))
                     print(f"  added '{a['title']}'")
                 if a["key"] == "parent":
                     parent_key = key
