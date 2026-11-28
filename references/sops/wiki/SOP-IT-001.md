@@ -3,8 +3,8 @@
 | Item | Detail |
 | --- | --- |
 | Document ID | SOP-IT-001 |
-| Version | 1.0 |
-| Effective Date | 25 November 2026 |
+| Version | 1.1 |
+| Effective Date | 28 November 2026 |
 | Status | Controlled |
 | Document Owner | Management |
 | Process Owner | Operations |
@@ -222,13 +222,14 @@ Agree a go/no-go time for each stage with the client. After any rollback, report
 
 ## 19. DOCUMENT CONTROL
 
-The master copy is `references/sops/SOP-IT-001-server-migration.md` in git. To change this SOP, edit that file, add a Revision History row, bump the version, commit, and run `scripts/wiki_sop.py`. Then publish the generated page through a Wiki Change Request. Changes made directly in the Wiki must be copied back into git before the next release.
+The master copy is `references/sops/SOP-IT-001-server-migration.md` in git. To change this SOP, edit that file, add a Revision History row, bump the version, commit, and publish with `scripts/wiki_sop.py`. Approval is given by merging the Wiki Change Request. Changes made directly in the Wiki must be copied back into git before the next release.
 
 **Revision History**
 
 | Version | Date | Description | Author | Approval |
 | --- | --- | --- | --- | --- |
-| 1.0 | 25-Nov-2026 | Initial controlled release | Management | Pending |
+| 1.0 | 25-Nov-2026 | Initial controlled release | Management | Kaleb Carrington, 28-Nov-2026 |
+| 1.1 | 28-Nov-2026 | Moved to the IT Services group. Standard Document Control wording. No procedure changes. | Management | Pending |
 
 ### Approval
 
