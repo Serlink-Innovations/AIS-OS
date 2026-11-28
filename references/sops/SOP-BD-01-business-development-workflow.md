@@ -1,7 +1,7 @@
 ---
-id: SOP-BD-001
-title: Business Development User Daily Workflow
-version: 1.1
+id: SOP-BD-01
+title: Business Development Workflow
+version: 1.2
 effective_date: 28 November 2026
 status: Controlled
 document_owner: Management
@@ -9,7 +9,12 @@ process_owner: Operations
 system_of_record: ERPNext
 classification: Internal Use
 review_frequency: Annual
-wiki_group: Business Development
+replaces: SOP-BD-001
+part.1: Daily Operations | 4, 14
+part.2: Lead & Opportunity Management | 5, 6, 7
+part.3: Requirements & Developer Handoff | 8, 9
+part.4: Commercials, Quotes & Changes | 10, 11, 12, 13
+part.5: Compliance, Security & Performance | 15, 16, 17, 18, 19
 ---
 
 ## 1. PURPOSE
@@ -356,11 +361,10 @@ Where a process improvement is identified, the relevant SOP, ERPNext workflow, r
 
 ## 20. DOCUMENT CONTROL
 
-The master copy is `references/sops/SOP-BD-001-business-development-workflow.md` in git. To change this SOP, edit that file, add a Revision History row, bump the version, commit, and publish with `scripts/wiki_sop.py`. Approval is given by merging the Wiki Change Request. Changes made directly in the Wiki must be copied back into git before the next release.
-
 **Revision History**
 
 | Version | Date | Description | Author | Approval |
 | --- | --- | --- | --- | --- |
-| 1.0 | 06-Sep-2026 | Initial controlled release | Management | Pending |
-| 1.1 | 28-Nov-2026 | Moved to the Wiki in the standard SOP format. No procedure changes. | Management | Pending |
+| 1.0 | 06-Sep-2026 | Initial controlled release (as SOP-BD-001) | Management | Pending |
+| 1.1 | 28-Nov-2026 | Standard SOP format: header table, list formatting restored, Document Control added | Management | Pending |
+| 1.2 | 28-Nov-2026 | Single copy in the standard-operating-procedures space as SOP-BD-01, split into 5 parts. Duplicate SOP-BD-001 retired. No procedure changes. | Management | Pending |

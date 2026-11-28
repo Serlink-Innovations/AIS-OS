@@ -1,16 +1,20 @@
-# SOP-BD-002: High-Ticket DM Lead Generation and Conversion
-
-| Item | Detail |
-| --- | --- |
-| Document ID | SOP-BD-002 |
-| Version | 1.1 |
-| Effective Date | 28 November 2026 |
-| Status | Controlled |
-| Document Owner | Management |
-| Process Owner | Operations |
-| System of Record | ERPNext |
-| Classification | Internal Use |
-| Review Frequency | Annual |
+---
+id: SOP-BD-02
+title: High-Ticket DM Lead Generation and Conversion
+version: 1.2
+effective_date: 28 November 2026
+status: Controlled
+document_owner: Management
+process_owner: Operations
+system_of_record: ERPNext
+classification: Internal Use
+review_frequency: Annual
+replaces: SOP-BD-002
+part.1: Messaging Protocols | 3
+part.2: Cold DM Sequence | 4
+part.3: Trigger-Based Scripts | 5
+part.4: Conversion Path & Speed | 6
+---
 
 ## 1. PURPOSE
 
@@ -18,7 +22,7 @@ This SOP sets how Serlink uses LinkedIn direct messages to start conversations w
 
 ## 2. SCOPE
 
-This procedure applies to cold outbound, warm (intent-based) and hot (inbound) LinkedIn DMs. Once a prospect is identified, record and manage them in ERPNext under SOP-BD-001.
+This procedure applies to cold outbound, warm (intent-based) and hot (inbound) LinkedIn DMs. Once a prospect is identified, record and manage them in ERPNext under SOP-BD-01.
 
 ## 3. DISTINCT MESSAGING PROTOCOLS FOR COLD, WARM, AND HOT TRAFFIC
 
@@ -118,19 +122,10 @@ Acute Pain Peak ──► Emotion Inflates (Balloon) ──► Immediate Provide
 
 ## 7. DOCUMENT CONTROL
 
-The master copy is `references/sops/SOP-BD-002-linkedin-dm-lead-generation.md` in git. To change this SOP, edit that file, add a Revision History row, bump the version, commit, and publish with `scripts/wiki_sop.py`. Approval is given by merging the Wiki Change Request. Changes made directly in the Wiki must be copied back into git before the next release.
-
 **Revision History**
 
 | Version | Date | Description | Author | Approval |
 | --- | --- | --- | --- | --- |
 | 1.0 | 12-Sep-2026 | Initial draft (SOP 04, LinkedIn DM SOP) | Esah Mohammed | Pending |
-| 1.1 | 28-Nov-2026 | Renumbered SOP-BD-002. Standard SOP format. Purpose and Scope added. | Management | Pending |
-
-### Approval
-
-| Approved By | Position | Date |
-| --- | --- | --- |
-|  |  |  |
-
-**END OF SOP-BD-002**
+| 1.1 | 28-Nov-2026 | Standard SOP format. Purpose and Scope added. | Management | Pending |
+| 1.2 | 28-Nov-2026 | Renumbered SOP-BD-02, moved to the standard-operating-procedures space, split into 4 parts. No procedure changes. | Management | Pending |
