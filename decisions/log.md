@@ -185,3 +185,13 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** Following the guide's full 30-day plan in both markets, which would compete with ERPNext for time before the 2026-12-12 deadline. Counting website clients toward the 10, which was not chosen for now.
 
 **Owner:** Kaleb
+
+## 2026-11-25 - Pass on SYLENG HPE server RFQ as prime supplier
+
+**Decision:** Don't bid as prime supplier on Sylvester Engineering Ltd.'s HPE server replacement RFQ (Rev. 0, issued 2026-10-29). Reply to decline the hardware supply, offer migration and support services to whoever supplies it, and position ERPNext for projects and job costing. Bid only if SYLENG confirms the deadline is still open and an HPE authorised partner agrees within 2 days to supply the hardware and Care Pack. Service delivery guides are in Claude Docs ("Server Migration Service Guides").
+
+**Why:** Section 9 of the RFQ needs an HPE authorised partner and 5-year on-site support in T&T, and no local HPE partner is confirmed yet (PBS Technologies is the best lead). The full scope likely costs USD 14 to 20k against a USD 8 to 10k budget. AD and file migration carries high liability. The work pulls time from 16 uncontacted ERPNext leads before the 2026-12-12 deadline.
+
+**Alternatives considered:** Bidding prime through a reseller partnership. Going quiet, which loses the relationship.
+
+**Owner:** Kaleb
