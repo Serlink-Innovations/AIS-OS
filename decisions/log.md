@@ -195,3 +195,13 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** Bidding prime through a reseller partnership. Going quiet, which loses the relationship.
 
 **Owner:** Kaleb
+
+## 2026-11-29 - Business email moves from Zoho to Cloudflare Email Routing + Gmail + Brevo
+
+**Decision:** Receive @serlink.tech mail through Cloudflare Email Routing, forwarded to Kaleb's Gmail. Send as @serlink.tech from Gmail "Send mail as" using Brevo's free SMTP relay. Setup steps and status are in `context/email-setup.md`.
+
+**Why:** Save the cost of a paid Zoho Mail plan. Cloudflare Email Routing only forwards (no mailbox, no sending SMTP), so it needs Gmail as the inbox and Brevo for sending.
+
+**Alternatives considered:** Zoho Mail Forever Free plan (one real mailbox, web and app only, no Cloudflare routing needed). Staying on paid Zoho.
+
+**Owner:** Kaleb

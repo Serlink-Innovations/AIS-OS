@@ -1,0 +1,20 @@
+# systemd unit for the Proxmox VM.
+#   sudo cp deploy/siaios.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now siaios
+[Unit]
+Description=SIAIOS voice interface for the AIOS
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=siaios
+WorkingDirectory=/opt/saiaos/siaios
+ExecStart=/opt/saiaos/siaios/.venv/bin/python run.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#02060c">
+  <title>SIAIOS</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SIAIOS">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body data-profile="arc">
+  <canvas id="grid" aria-hidden="true"></canvas>
+
+  <!-- Boot screen: needs one click so the browser allows mic and audio -->
+  <section id="boot" class="boot">
+    <div class="boot-inner">
+      <div class="boot-title">S.I.A.I.O.S</div>
+      <div class="boot-sub">Serlink Innovations AI Operating System</div>
+      <pre id="bootlog" class="bootlog"></pre>
+      <div id="tokenRow" class="token-row" hidden>
+        <input id="tokenInput" type="password" placeholder="Access token" autocomplete="current-password">
+      </div>
+      <button id="initBtn" class="init-btn">Initialize</button>
+    </div>
+  </section>
+
+  <main id="hud" class="hud" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"></span>SIAIOS<span class="brand-ver">v1</span></div>
+      <div class="state"><span id="stateDot" class="dot"></span><span id="stateText">STANDING BY</span></div>
+      <div class="clock"><span id="clockTime">--:--</span><span id="clockDate"></span></div>
+    </header>
+
+    <aside class="panel left">
+      <h2>Telemetry</h2>
+      <div class="meter"><label>CPU</label><div class="bar"><i id="cpuBar"></i></div><span id="cpuVal">0%</span></div>
+      <div class="meter"><label>RAM</label><div class="bar"><i id="ramBar"></i></div><span id="ramVal">0%</span></div>
+      <dl class="facts">
+        <dt>Core</dt><dd id="factModel">-</dd>
+        <dt>Host</dt><dd id="factHost">-</dd>
+        <dt>Uptime</dt><dd id="factUptime">-</dd>
+        <dt>Turns</dt><dd id="factTurns">0</dd>
+        <dt>Session cost</dt><dd id="factCost">$0.00</dd>
+        <dt>Ears</dt><dd id="factStt">-</dd>
+        <dt>Voice</dt><dd id="factTts">-</dd>
+        <dt>Wake word</dt><dd id="factWake">-</dd>
+      </dl>
+      <h2>Activity</h2>
+      <ol id="toolLog" class="toollog"></ol>
+    </aside>
+
+    <section class="center">
+      <div class="orb-wrap">
+        <canvas id="orb"></canvas>
+        <div id="caption" class="caption"></div>
+      </div>
+      <div class="quick">
+        <button data-say="Give me my morning brief. Calendar, pipeline, and the one thing that matters most today.">Brief</button>
+        <button data-say="Run the pipeline check and tell me which leads need action.">Pipeline</button>
+        <button data-say="What's on my calendar today?">Calendar</button>
+        <button data-say="How am I tracking against the ten client goal?">Goal</button>
+      </div>
+    </section>
+
+    <aside class="panel right">
+      <h2>Transcript</h2>
+      <div id="log" class="log" aria-live="polite"></div>
+    </aside>
+
+    <footer class="dock">
+      <button id="micBtn" class="mic" title="Hold to talk (or hold Space)" aria-label="Hold to talk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+      </button>
+      <form id="askForm" class="ask">
+        <input id="askInput" type="text" placeholder="Type to SIAIOS, or hold Space to talk" autocomplete="off">
+        <button type="submit">Send</button>
+      </form>
+      <div class="toggles">
+        <button id="wakeBtn" class="toggle" aria-pressed="false" title="Always listening for the wake word">Wake</button>
+        <button id="profileBtn" class="toggle" title="Switch voice profile">Arc</button>
+        <button id="stopBtn" class="toggle" title="Stop speaking (Esc)">Stop</button>
+        <button id="resetBtn" class="toggle" title="Start a fresh conversation">New</button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>

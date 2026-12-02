@@ -1,0 +1,7 @@
+.venv/
+.env
+certs/
+voices/
+models/
+__pycache__/
+state/

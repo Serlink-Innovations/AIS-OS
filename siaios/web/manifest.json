@@ -1,0 +1,14 @@
+{
+  "name": "SIAIOS",
+  "short_name": "SIAIOS",
+  "description": "Serlink Innovations AI Operating System",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#02060c",
+  "theme_color": "#02060c",
+  "icons": [
+    { "src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
