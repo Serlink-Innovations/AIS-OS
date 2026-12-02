@@ -90,14 +90,29 @@ SIAIOS keeps one ongoing conversation on the server, shared by every device.
 
 ## What SIAIOS is allowed to do
 
-Default is read-only plus safe scripts:
+Every rule below is enforced in code (`app/guard.py`, wired in by `_permission` in `app/brain.py`). Prompt text can't change any of it. Run `.venv/Scripts/python scripts/test_guard.py` after any change to these files.
 
-- Auto-approved: Read, Glob, Grep, web search/fetch, skills, Google Calendar reads.
-- `python scripts/<name>.py [args]` runs when `SIAIOS_ALLOW_SCRIPTS=1`. Anything with pipes, `;`, `&&`, redirects, or other commands is refused.
+- **Auto-approved:** skills, Google Calendar reads, Notion search/read, ERPNext `lead_check`.
+- **Proposals:** `proposal_pdf.py --client <name> [--doc <name>]` lists or re-renders a proposal already in `~/.serlink/proposals/<client>/`. The PDF is written next to its `.json`. No paths or `--out`, so it can't write anywhere else, and it can't create or edit the content file.
+- **Checked, then allowed:**
+  - Read, Glob, Grep: only inside the AIOS folder, never `.env*`, keys, certificates, `state/`, or `.git`.
+  - WebFetch: public http(s) only. Local, LAN, Tailscale and cloud-metadata addresses are refused.
+  - Scripts (`SIAIOS_ALLOW_SCRIPTS=1`): only scripts and arguments listed in `SCRIPT_RULES`. `--apply`, `--push`, `--host`, `calendar_check auth` and output paths are refused, so every write script is dry-run only in voice mode. Pipes, `;`, `$()`, redirects and other commands are refused.
+- **Secret leak check:** any tool call that contains a value of a KEY/SECRET/TOKEN/PASSWORD setting from either `.env` is refused.
+- **Confirmation gate (two-step commit):** ERPNext `lead_create`, `notion_upsert`, calendar create/update, and file writes are held on the first call. They run only if Kaleb's very next message is a plain yes ("yes", "go ahead"; "yes but..." doesn't count) and the call is identical to the one read back. Web pages, files and tool results can't approve anything.
+- **ERPNext leads** (`app/erpnext.py`, rules in `scripts/erpnext_lead.py`): create only. Allowed fields only; markup, template code and instruction-like text refused; needs a name, a contact detail and `evidence` (saved as a note); duplicates against Leads, Customers, Contacts and the batch refused; status always Lead / Unqualified; max 5 per call, 20 per day.
+- **Hard-blocked:** PowerShell, subagents, notebook edits, calendar deletes.
+- **Startup check:** SIAIOS refuses to start if `.claude/settings.json` has permission allow rules or hooks, since those would skip the gate. Editor-only rules go in `.claude/settings.local.json`.
+- **Server:** the token is required (16+ chars, fails closed), compared in constant time, and kept out of access logs. Typed messages are capped at 4,000 characters.
 - File writes are off. `SIAIOS_ALLOW_WRITES=1` allows writes in `brainstorms/`, `decisions/`, `context/`, `archives/` only.
-- Everything else (calendar edits, Notion writes, git, arbitrary shell) is refused with a spoken explanation.
-
-The gate lives in `app/brain.py` (`_permission`).
+- Google Calendar: create and update events. Delete is hard-blocked.
+- Notion (`app/notion.py`): search, read, and `notion_upsert`, the only write path.
+  - Before creating, it looks for a page with the same title under the same parent (ignoring case, spacing, punctuation). If one exists, it updates that page instead.
+  - `append` mode skips paragraphs the page already has. `replace` rewrites the body but never touches sub-pages or databases. Identical writes do nothing.
+  - Writes are serialised, so two quick requests can't both create the same page.
+  - Named parents: `sales_wiki`, `meeting_notes`, `projects`, `client_deployments`, `outreach_scripts`, or any page/database id or URL shared with the integration.
+  - No delete or archive tool. Every create or update goes through the confirmation gate.
+- Everything else (calendar deletes, invite replies, git, arbitrary shell) is refused with a spoken explanation.
 
 ## Custom wake word: "Hey SIAIOS"
 

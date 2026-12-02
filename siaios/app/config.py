@@ -16,6 +16,12 @@ def _env(name: str, default: str = "") -> str:
     return os.getenv(name, default).strip()
 
 
+def _aios_env(name: str) -> str:
+    """Read one key from the AIOS root .env without loading the rest into SIAIOS."""
+    from dotenv import dotenv_values
+    return (dotenv_values(AIOS_ROOT / ".env").get(name) or "").strip()
+
+
 def _flag(name: str, default: bool = False) -> bool:
     return _env(name, "1" if default else "0").lower() in {"1", "true", "yes", "on"}
 
@@ -37,7 +43,8 @@ class Settings:
     user_name: str =field(default_factory=lambda: _env("SIAIOS_USER_NAME", "Kaleb"))
     spoken_name: str = field(default_factory=lambda: _env("SIAIOS_SPOKEN_NAME", "Sia OS"))
     allow_scripts: bool = field(default_factory=lambda: _flag("SIAIOS_ALLOW_SCRIPTS", True))
-    allow_writes: bool = field(default_factory=lambda: _flag("SIAIOS_ALLOW_WRITES", False))
+    notion_key: str = field(default_factory=lambda: _env("NOTION_API_KEY") or _aios_env("NOTION_API_KEY"))
+    allow_writes: bool =field(default_factory=lambda: _flag("SIAIOS_ALLOW_WRITES", False))
 
     # Speech to text (faster-whisper)
     whisper_model: str = field(default_factory=lambda: _env("SIAIOS_WHISPER_MODEL", "base.en"))

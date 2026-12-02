@@ -30,4 +30,5 @@ uvicorn.run(
     ssl_keyfile=str(settings.key_file) if tls else None,
     ws_max_size=4 * 1024 * 1024,
     log_level="info",
+    access_log=False,  # the HUD passes ?token=... in URLs; access logs would record it
 )

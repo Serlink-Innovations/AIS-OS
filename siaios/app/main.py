@@ -71,10 +71,14 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="SIAIOS", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
+MAX_TEXT = 4000  # characters per typed message: caps cost and oversized prompts
+
+
 def _authorised(token: str | None) -> bool:
-    if not settings.token:
-        return True
-    return bool(token) and hmac.compare_digest(token, settings.token)
+    # Fail closed: no configured token means nobody gets in (run.py also refuses to start).
+    if len(settings.token) < 16:
+        return False
+    return bool(token) and hmac.compare_digest(token.encode(), settings.token.encode())
 
 
 @app.get("/")
@@ -309,7 +313,11 @@ class Session:
     async def on_message(self, msg: dict) -> None:
         kind = msg.get("type")
         if kind == "text":
-            await conversation.ask(str(msg.get("text", "")), self)
+            text = str(msg.get("text", ""))
+            if len(text) > MAX_TEXT:
+                await self.send(type="error", text=f"Message too long ({len(text)} characters, max {MAX_TEXT}).")
+                return
+            await conversation.ask(text, self)
         elif kind == "ptt_start":
             await conversation.cancel()
             self.listener.start_ptt()
@@ -369,7 +377,12 @@ async def ws_endpoint(ws: WebSocket, token: str | None = Query(None)):
             if msg.get("bytes"):
                 await session.on_audio(msg["bytes"])
             elif msg.get("text"):
-                await session.on_message(json.loads(msg["text"]))
+                try:
+                    data = json.loads(msg["text"])
+                except ValueError:
+                    continue  # ignore malformed frames instead of dropping the connection
+                if isinstance(data, dict):
+                    await session.on_message(data)
     except (WebSocketDisconnect, RuntimeError):
         pass
     finally:

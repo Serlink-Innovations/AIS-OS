@@ -2,6 +2,8 @@
 
 Usage:
   python scripts/proposal_pdf.py <content.json> [--out <file.pdf>]
+  python scripts/proposal_pdf.py --client rrinc                                  # list content files
+  python scripts/proposal_pdf.py --client rrinc --doc rrinc-erpnext-proposal     # render next to the .json
 
 The content file holds everything client-specific, so it lives OUTSIDE this repo
 (default ~/.serlink/proposals/<client>/). The AIOS remote is public.
@@ -193,12 +195,39 @@ def build(content, out):
     doc.build(story)
 
 
+PROPOSALS = pathlib.Path.home() / ".serlink" / "proposals"
+SLUG = r"[a-z0-9][a-z0-9\-]*"
+
+
+def from_client(client, doc):
+    """Resolve --client/--doc to ~/.serlink/proposals/<client>/<doc>.json. Without --doc, list what's there."""
+    import re
+    if not re.fullmatch(SLUG, client) or (doc and not re.fullmatch(SLUG, doc)):
+        sys.exit("--client and --doc take lowercase names like rrinc or rrinc-erpnext-proposal")
+    folder = PROPOSALS / client
+    if not folder.is_dir():
+        known = sorted(p.name for p in PROPOSALS.iterdir() if p.is_dir()) if PROPOSALS.is_dir() else []
+        sys.exit(f"No proposals folder for '{client}'. Known clients: {', '.join(known) or 'none'}")
+    if not doc:
+        docs = sorted(p.stem for p in folder.glob("*.json"))
+        print(f"{client}: " + (", ".join(docs) if docs else "no content files"))
+        sys.exit(0)
+    src = folder / f"{doc}.json"
+    if not src.exists():
+        sys.exit(f"No {doc}.json for {client}. Run with --client {client} to list them.")
+    return src
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("content")
+    ap.add_argument("content", nargs="?")
     ap.add_argument("--out")
+    ap.add_argument("--client", help="client folder under ~/.serlink/proposals (voice mode uses this)")
+    ap.add_argument("--doc", help="content file name without .json; omit to list the client's files")
     a = ap.parse_args()
-    src = pathlib.Path(a.content)
+    if bool(a.content) == bool(a.client):
+        ap.error("give a content file path, or --client <name> [--doc <name>]")
+    src = from_client(a.client, a.doc) if a.client else pathlib.Path(a.content)
     content = json.loads(src.read_text(encoding="utf-8"))
     # Any row labelled "password" must only say it is sent separately, never carry the value.
     for sec in content.get("sections", []):
