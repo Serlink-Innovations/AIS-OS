@@ -62,9 +62,9 @@ Paste this into the Investment section. Fill in `{price}` and `{annual}` from th
 
 ## Making the proposal PDF
 
-1. Copy the last proposal's content file (for example `~/.serlink/proposals/rrinc/rrinc-erpnext-proposal.json`) to `~/.serlink/proposals/<client>/`. Client files stay out of this repo because the remote is public.
+1. Copy the last proposal's content file (for example `~/.serlink/proposals/content/rrinc/rrinc-erpnext-proposal.json`) to `~/.serlink/proposals/content/<client>/`. Generated PDFs go to `~/.serlink/proposals/documents/<client>/`. Client files stay out of this repo because the remote is public.
 2. Update the client details, what we heard, scope, timeline, demo access and the investment (prices from this file, after the hosting check).
-3. Run `python scripts/proposal_pdf.py ~/.serlink/proposals/<client>/<file>.json --out ~/.serlink/proposals/<client>/<Client>-ERPNext-Proposal.pdf`.
+3. Run `python scripts/proposal_pdf.py --client <client> --doc <file>` (no `.json`). The PDF lands in `~/.serlink/proposals/documents/<client>/`. Use `--out` only to pick a different file name.
 4. Demo access: show the address, the contact login and the job-role logins. The password row must say "Sent separately by email". The script refuses to build if a password row has a value. Send the password by email only.
 5. Kaleb reviews the PDF before it goes to the client.
 

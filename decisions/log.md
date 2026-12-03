@@ -205,3 +205,25 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** Zoho Mail Forever Free plan (one real mailbox, web and app only, no Cloudflare routing needed). Staying on paid Zoho.
 
 **Owner:** Kaleb
+
+## 2026-12-02 - SYLENG: send an alternative offer with a hardware partner instead of a flat decline
+
+**Decision:** Change the 2026-11-25 decision. Don't send a flat decline to the Sylvester Engineering (SYLENG) HPE server RFQ. Send an alternative offer that names the departures from the RFQ:
+- A partner business supplies the hardware. The client pays it directly and it handles import and returns.
+- Serlink delivers the services: installation, migration, testing, documentation, and 5-year local support.
+- The offer states openly that Serlink works with a partner, and that neither business is an HPE authorised partner (RFQ Section 9).
+- The supply cost quotation (Option 1, HPE parts) is in the client's content folder, outside this repo.
+- Indicative Serlink labour is TTD 12,000 to 15,000 fixed, plus a support retainer of TTD 900 to 1,200 a month.
+
+**Why:**
+- There is no local HPE reseller.
+- A partner that already imports from US suppliers covers sourcing and logistics, and keeps the hardware cash and warranty risk off Serlink's books.
+- Serlink earns its margin on services.
+- Explaining the costed findings, including that the full spec is about twice the client's budget, keeps the relationship better than a flat no.
+
+**Alternatives considered:**
+- Flat decline, offering services only (the 2026-11-25 plan).
+- Serlink resells the hardware at a 15% margin, with deposits.
+- Bidding as a compliant prime supplier, which isn't possible without an HPE authorised partner.
+
+**Owner:** Kaleb

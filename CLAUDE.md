@@ -26,6 +26,7 @@ Read `references/3ms-framework.md` once. It's how Kaleb thinks about AI work. Mi
 - `connections.md` — registry of every system your AIOS can reach
 - `decisions/log.md` — append-only record of decisions and why
 - `brainstorms/` - Dated interview captures and resume points. Read relevant captures on demand; confirmed current context belongs in its canonical page.
+- `~/.serlink/proposals/` - Client documents, outside the repo because the remote is public. `content/<client>/` holds the JSON (proposals, quotations, RFQ responses, email templates); `documents/<client>/` holds the generated PDFs (`scripts/proposal_pdf.py`); `received/<client>/` holds documents clients send (RFQs, specs). Never save client files in `brainstorms/`; move strays with `scripts/proposal_file.py`.
 - `audits/` — dated audit reports and finding history; point-in-time evidence, not live business state
 - `archives/` — old stuff. Don't delete. Move here.
 

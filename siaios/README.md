@@ -93,7 +93,7 @@ SIAIOS keeps one ongoing conversation on the server, shared by every device.
 Every rule below is enforced in code (`app/guard.py`, wired in by `_permission` in `app/brain.py`). Prompt text can't change any of it. Run `.venv/Scripts/python scripts/test_guard.py` after any change to these files.
 
 - **Auto-approved:** skills, Google Calendar reads, Notion search/read, ERPNext `lead_check`.
-- **Proposals:** `proposal_pdf.py --client <name> [--doc <name>]` lists or re-renders a proposal already in `~/.serlink/proposals/<client>/`. The PDF is written next to its `.json`. No paths or `--out`, so it can't write anywhere else, and it can't create or edit the content file.
+- **Proposals:** `proposal_pdf.py --client <name> [--doc <name>]` lists or re-renders a proposal from `~/.serlink/proposals/content/<client>/`. The PDF goes to `~/.serlink/proposals/documents/<client>/`. No paths or `--out`, so it can't write anywhere else, and it can't create or edit the content file.
 - **Checked, then allowed:**
   - Read, Glob, Grep: only inside the AIOS folder, never `.env*`, keys, certificates, `state/`, or `.git`.
   - WebFetch: public http(s) only. Local, LAN, Tailscale and cloud-metadata addresses are refused.
@@ -104,7 +104,8 @@ Every rule below is enforced in code (`app/guard.py`, wired in by `_permission` 
 - **Hard-blocked:** PowerShell, subagents, notebook edits, calendar deletes.
 - **Startup check:** SIAIOS refuses to start if `.claude/settings.json` has permission allow rules or hooks, since those would skip the gate. Editor-only rules go in `.claude/settings.local.json`.
 - **Server:** the token is required (16+ chars, fails closed), compared in constant time, and kept out of access logs. Typed messages are capped at 4,000 characters.
-- File writes are off. `SIAIOS_ALLOW_WRITES=1` allows writes in `brainstorms/`, `decisions/`, `context/`, `archives/` only.
+- File writes are off. `SIAIOS_ALLOW_WRITES=1` allows writes in `brainstorms/`, `decisions/`, `context/`, `archives/`, plus client JSON at `~/.serlink/proposals/content/<client>/<name>.json` (nothing else under `~/.serlink`). SIAIOS can also read that content folder and `~/.serlink/proposals/received/` (documents clients send, read-only).
+- **Moving client files:** `proposal_file.py brainstorms/<file> --client <name>` moves a stray file out: JSON to `content/<client>/`, PDFs, Word, Excel and images to `received/<client>/`. It never overwrites a different file, and it is held for Kaleb's yes like a file write.
 - Google Calendar: create and update events. Delete is hard-blocked.
 - Notion (`app/notion.py`): search, read, and `notion_upsert`, the only write path.
   - Before creating, it looks for a page with the same title under the same parent (ignoring case, spacing, punctuation). If one exists, it updates that page instead.

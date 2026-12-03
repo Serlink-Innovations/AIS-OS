@@ -49,8 +49,13 @@ def is_affirmative(text: str) -> bool:
 
 
 class Policy:
-    def __init__(self, root: Path, extra_env_files: tuple[Path, ...] = ()):
+    def __init__(self, root: Path, extra_env_files: tuple[Path, ...] = (), content_root: Path | None = None,
+                 read_roots: tuple[Path, ...] = ()):
         self.root = Path(root).resolve()
+        # Client content files (proposal/quotation JSON) live outside the public repo.
+        self.content_root = Path(content_root).resolve() if content_root else None
+        # Extra read-only folders outside the repo (documents clients send in).
+        self.read_roots = tuple(Path(r).resolve() for r in read_roots)
         self.secrets = self._load_secrets((self.root / ".env", *extra_env_files))
 
     # -- secrets -----------------------------------------------------------
@@ -75,8 +80,9 @@ class Policy:
     def path_problem(self, raw: str | None, *, default_root: bool = True) -> str | None:
         if not raw:
             return None if default_root else "a path is required"
-        p = Path(os.path.expanduser(str(raw)))
-        p = (p if p.is_absolute() else self.root / p).resolve()
+        p = self._resolve(raw)
+        if self._content_rel(p) is not None or any(p.is_relative_to(r) for r in self.read_roots):
+            return None
         try:
             rel = p.relative_to(self.root)
         except ValueError:
@@ -101,12 +107,31 @@ class Policy:
                     return "targets protected files"
         return None
 
+    def _resolve(self, raw) -> Path:
+        p = Path(os.path.expanduser(str(raw)))
+        return (p if p.is_absolute() else self.root / p).resolve()
+
+    def _content_rel(self, p: Path) -> tuple[str, ...] | None:
+        if not self.content_root:
+            return None
+        try:
+            return p.relative_to(self.content_root).parts
+        except ValueError:
+            return None
+
     def write_problem(self, data: dict, writable_dirs: tuple[str, ...]) -> str | None:
         problem = self.path_problem(data.get("file_path"), default_root=False)
         if problem:
             return problem
-        rel = Path(data["file_path"])
-        rel = (rel if rel.is_absolute() else self.root / rel).resolve().relative_to(self.root).as_posix()
+        target = self._resolve(data["file_path"])
+        parts = self._content_rel(target)
+        if any(target.is_relative_to(r) for r in self.read_roots):
+            return "received client documents are read-only"
+        if parts is not None:
+            if len(parts) == 2 and re.fullmatch(SLUG, parts[0]) and re.fullmatch(r"[\w\-.]+\.json", parts[1]):
+                return None
+            return "client content files must be <content folder>/<client>/<name>.json"
+        rel = target.relative_to(self.root).as_posix()
         if not rel.startswith(writable_dirs):
             return f"writes are limited to {', '.join(writable_dirs)}"
         return None
@@ -161,6 +186,16 @@ def _pattern(*allowed):
     return check
 
 
+SLUG = r"[a-z0-9][a-z0-9\-]*"
+# Scripts that change files: allowed by SCRIPT_RULES, then held for Kaleb's yes like Write.
+CONFIRM_SCRIPTS = {"proposal_file.py"}
+
+
+def script_name(command: str) -> str | None:
+    m = re.match(r"^python3?\s+scripts/([\w\-]+\.py)\b", (command or "").strip())
+    return m.group(1) if m else None
+
+
 SCRIPT_RULES = {
     "pipeline_check.py": _no_args,
     "erpnext_check.py": _no_args,
@@ -171,12 +206,17 @@ SCRIPT_RULES = {
     "erpnext_email_template.py": _pattern(r"references/[\w\-/]+\.json", r"--show"),
     "wiki_sop.py": _pattern(r"--all", r"references/sops/[\w\-]+\.md"),
     "erpnext_lead.py": lambda args: "use the lead_check and lead_create tools instead",
-    # Renders an existing content file from ~/.serlink/proposals/<client>/ next to itself.
+    # Renders proposals/content/<client>/<doc>.json to proposals/documents/<client>/<doc>.pdf.
     # Only --client/--doc names: no paths, no --out, so it can't write anywhere else.
     "proposal_pdf.py": lambda args: None if (
         len(args) in (2, 4) and args[0] == "--client" and re.fullmatch(r"[a-z0-9][a-z0-9\-]*", args[1])
         and (len(args) == 2 or (args[2] == "--doc" and re.fullmatch(r"[a-z0-9][a-z0-9\-]*", args[3])))
     ) else "only `proposal_pdf.py --client <name> [--doc <name>]` in voice mode",
+    # Moves brainstorms/<file> into proposals/content|received/<client>/. Never overwrites.
+    "proposal_file.py": lambda args: None if (
+        len(args) == 3 and re.fullmatch(r"brainstorms/[\w\-.]+\.(json|pdf|docx|xlsx|csv|png|jpg|jpeg)", args[0], re.I)
+        and args[1] == "--client" and re.fullmatch(SLUG, args[2])
+    ) else "only `proposal_file.py brainstorms/<file> --client <name>` in voice mode",
     "deploy_config.py": lambda args: None if len(args) == 2 and args[0] == "export"
     and re.fullmatch(r"[a-z0-9\-]+", args[1]) else "only `deploy_config.py export <slug>` (no --push) in voice mode",
 }

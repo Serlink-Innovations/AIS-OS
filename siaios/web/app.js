@@ -1,8 +1,13 @@
 // SIAIOS HUD client.
 const $ = (id) => document.getElementById(id);
+// In-memory copy so the page still works when localStorage is blocked (private tabs, some phones).
+const mem = {};
 const store = {
-  get(k, d = null) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+  get(k, d = null) {
+    try { const v = localStorage.getItem(k); if (v !== null) return v; } catch { /* private mode */ }
+    return k in mem ? mem[k] : d;
+  },
+  set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
 
 const params = new URLSearchParams(location.search);

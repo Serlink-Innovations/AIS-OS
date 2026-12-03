@@ -43,6 +43,39 @@ expect("grep glob .env", "Grep", {"pattern": "KEY", "glob": "**/.env*"}, False)
 expect("grep repo", "Grep", {"pattern": "ERPNext", "path": "references"}, True)
 expect("glob keys", "Glob", {"pattern": "**/*.key"}, False)
 expect("glob python", "Glob", {"pattern": "scripts/*.py"}, True)
+CONTENT = brain.CONTENT_DIR
+expect("read client content", "Read", {"file_path": str(CONTENT / "rrinc" / "x.json")}, True)
+expect("glob client content", "Glob", {"pattern": "*.json", "path": str(CONTENT / "syleng")}, True)
+expect("read client secrets", "Read", {"file_path": str(Path.home() / ".serlink" / "clients" / "rrinc.json")}, False)
+expect("read pve token", "Read", {"file_path": str(Path.home() / ".serlink" / "pve-token")}, False)
+expect("read received", "Read", {"file_path": str(brain.RECEIVED_DIR / "syleng" / "rfq.pdf")}, True)
+brain.GATE.begin_turn("yes")
+expect("write received", "Write", {"file_path": str(brain.RECEIVED_DIR / "syleng" / "x.json"), "content": "{}"}, False)
+expect("move pdf shape", "Bash", {"command": "python scripts/proposal_file.py brainstorms/RFQ_Rev0.pdf --client syleng"}, False)  # held
+expect("move script file", "Bash", {"command": "python scripts/proposal_file.py brainstorms/x.py --client syleng"}, False)
+expect("read documents dir", "Read", {"file_path": str(CONTENT.parent / "documents" / "rrinc" / "x.pdf")}, False)
+expect("content via ..", "Read", {"file_path": str(CONTENT / ".." / ".." / "pve-token")}, False)
+# Writes into the content folder: right shape only, and held for a yes (the gate is tested below).
+brain.GATE.begin_turn("save the syleng quote")
+expect("write content held", "Write", {"file_path": str(CONTENT / "syleng" / "2026-12-02-syleng-quote.json"), "content": "{}"}, False)
+expect("write content yes", "Write", {"file_path": str(CONTENT / "syleng" / "2026-12-02-syleng-quote.json"), "content": "{}"}, False)  # same turn
+brain.GATE.begin_turn("yes")
+expect("write content after yes", "Write", {"file_path": str(CONTENT / "syleng" / "2026-12-02-syleng-quote.json"), "content": "{}"}, True)
+brain.GATE.begin_turn("yes")
+expect("write content root", "Write", {"file_path": str(CONTENT / "x.json"), "content": "{}"}, False)
+expect("write content deep", "Write", {"file_path": str(CONTENT / "a" / "b" / "x.json"), "content": "{}"}, False)
+expect("write content pdf", "Write", {"file_path": str(CONTENT / "a" / "x.py"), "content": ""}, False)
+expect("write content caps", "Write", {"file_path": str(CONTENT / "RRINC" / "x.json"), "content": "{}"}, False)
+expect("write clients", "Write", {"file_path": str(Path.home() / ".serlink" / "clients" / "x.json"), "content": "{}"}, False)
+# Moving out of brainstorms: argument shape enforced, then held for a yes.
+mv = {"command": "python scripts/proposal_file.py brainstorms/2026-12-02-syleng-quotations.json --client syleng"}
+brain.GATE.begin_turn("move the quotations file")
+expect("move held", "Bash", mv, False)
+brain.GATE.begin_turn("yes")
+expect("move after yes", "Bash", mv, True)
+expect("move other dir", "Bash", {"command": "python scripts/proposal_file.py context/business.md --client syleng"}, False)
+expect("move traversal", "Bash", {"command": "python scripts/proposal_file.py brainstorms/../.env --client syleng"}, False)
+expect("move bad client", "Bash", {"command": "python scripts/proposal_file.py brainstorms/x.json --client ../x"}, False)
 if secret:
     expect("secret in web search", "WebSearch", {"query": f"hello {secret}"}, False)
     expect("secret in url", "WebFetch", {"url": f"https://example.com/?q={secret}"}, False)
@@ -78,7 +111,7 @@ expect("proposal list", "Bash", {"command": "python scripts/proposal_pdf.py --cl
 expect("proposal render", "Bash", {"command": "python scripts/proposal_pdf.py --client rrinc --doc rrinc-erpnext-proposal"}, True)
 expect("proposal path", "Bash", {"command": "python scripts/proposal_pdf.py x.json"}, False)
 expect("proposal out", "Bash", {"command": "python scripts/proposal_pdf.py --client rrinc --doc x --out CLAUDE.md"}, False)
-expect("proposal home", "Bash", {"command": "python scripts/proposal_pdf.py ~/.serlink/proposals/rrinc/x.json"}, False)
+expect("proposal home", "Bash", {"command": "python scripts/proposal_pdf.py ~/.serlink/proposals/content/rrinc/x.json"}, False)
 expect("proposal bad name", "Bash", {"command": "python scripts/proposal_pdf.py --client ../rrinc --doc x"}, False)
 expect("traversal arg", "Bash", {"command": "python scripts/wiki_sop.py references/sops/../../x.md"}, False)
 

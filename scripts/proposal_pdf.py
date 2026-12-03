@@ -3,10 +3,12 @@
 Usage:
   python scripts/proposal_pdf.py <content.json> [--out <file.pdf>]
   python scripts/proposal_pdf.py --client rrinc                                  # list content files
-  python scripts/proposal_pdf.py --client rrinc --doc rrinc-erpnext-proposal     # render next to the .json
+  python scripts/proposal_pdf.py --client rrinc --doc rrinc-erpnext-proposal     # render to documents/
 
-The content file holds everything client-specific, so it lives OUTSIDE this repo
-(default ~/.serlink/proposals/<client>/). The AIOS remote is public.
+Client files live OUTSIDE this repo because the AIOS remote is public:
+  ~/.serlink/proposals/content/<client>/*.json    content files (the input)
+  ~/.serlink/proposals/documents/<client>/*.pdf   generated documents (the output)
+A content file under content/ renders to the matching documents/ folder unless --out is given.
 Never put passwords in the content file: demo passwords are sent separately by email.
 
 Content format (all keys optional except title and client):
@@ -196,17 +198,19 @@ def build(content, out):
 
 
 PROPOSALS = pathlib.Path.home() / ".serlink" / "proposals"
+CONTENT = PROPOSALS / "content"
+DOCUMENTS = PROPOSALS / "documents"
 SLUG = r"[a-z0-9][a-z0-9\-]*"
 
 
 def from_client(client, doc):
-    """Resolve --client/--doc to ~/.serlink/proposals/<client>/<doc>.json. Without --doc, list what's there."""
+    """Resolve --client/--doc to content/<client>/<doc>.json. Without --doc, list what's there."""
     import re
     if not re.fullmatch(SLUG, client) or (doc and not re.fullmatch(SLUG, doc)):
         sys.exit("--client and --doc take lowercase names like rrinc or rrinc-erpnext-proposal")
-    folder = PROPOSALS / client
+    folder = CONTENT / client
     if not folder.is_dir():
-        known = sorted(p.name for p in PROPOSALS.iterdir() if p.is_dir()) if PROPOSALS.is_dir() else []
+        known = sorted(p.name for p in CONTENT.iterdir() if p.is_dir()) if CONTENT.is_dir() else []
         sys.exit(f"No proposals folder for '{client}'. Known clients: {', '.join(known) or 'none'}")
     if not doc:
         docs = sorted(p.stem for p in folder.glob("*.json"))
@@ -218,11 +222,20 @@ def from_client(client, doc):
     return src
 
 
+def default_out(src):
+    """content/<client>/x.json -> documents/<client>/x.pdf; anything else renders next to the .json."""
+    try:
+        rel = src.resolve().relative_to(CONTENT.resolve())
+    except ValueError:
+        return src.with_suffix(".pdf")
+    return (DOCUMENTS / rel).with_suffix(".pdf")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("content", nargs="?")
     ap.add_argument("--out")
-    ap.add_argument("--client", help="client folder under ~/.serlink/proposals (voice mode uses this)")
+    ap.add_argument("--client", help="client folder under ~/.serlink/proposals/content (voice mode uses this)")
     ap.add_argument("--doc", help="content file name without .json; omit to list the client's files")
     a = ap.parse_args()
     if bool(a.content) == bool(a.client):
@@ -235,7 +248,8 @@ def main():
         for row in rows:
             if len(row) >= 2 and "password" in str(row[0]).lower() and "separately" not in str(row[1]).lower():
                 sys.exit("Refusing: a password row has a value. Write 'Sent separately by email' and email the password.")
-    out = pathlib.Path(a.out) if a.out else src.with_suffix(".pdf")
+    out = pathlib.Path(a.out) if a.out else default_out(src)
+    out.parent.mkdir(parents=True, exist_ok=True)
     build(content, out)
     print(out)
 

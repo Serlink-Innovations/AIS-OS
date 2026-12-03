@@ -35,7 +35,7 @@ Researched 2026-11-11. Not legal advice. Re-check the status before relying on i
 
 ## Live client systems
 
-- Every proposal includes the "How we handle your data" section. Copy it from `~/.serlink/proposals/rrinc/rrinc-erpnext-proposal.json`. It covers purpose, location, access, security, backups, the client's customers, and deletion within 30 days after the service ends.
+- Every proposal includes the "How we handle your data" section. Copy it from `~/.serlink/proposals/content/rrinc/rrinc-erpnext-proposal.json`. It covers purpose, location, access, security, backups, the client's customers, and deletion within 30 days after the service ends.
 - Backup standard, from the toolkit's `docs/installation/backup-and-recovery.md`: nightly `backup_site.sh` from cron, GPG-encrypted (`SBS_BACKUP_GPG_RECIPIENT`), 30 days kept locally, a copy off the server, and a monthly test restore logged.
 - Track each client in Notion Client Deployments: Nightly backup scheduled, Backups encrypted (GPG), Off-server backup location, Last restore test, Data location, Data consent confirmed.
 
