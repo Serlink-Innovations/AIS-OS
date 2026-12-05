@@ -1,0 +1,31 @@
+{
+  "company": "Serlink Innovations Ltd.",
+  "short_name": "Serlink",
+  "tagline": "Information Technology Services",
+  "colors": {
+    "black": "#000000",
+    "blue": "#224C8D",
+    "blue_dark": "#154082",
+    "white": "#FFFFFF",
+    "navy": "#0F2445",
+    "sky": "#6DB5E7",
+    "ink": "#16202E",
+    "muted": "#6B7686",
+    "line": "#D5DBE3",
+    "tint": "#F3F5F8"
+  },
+  "logo": {
+    "on_black": "brand/logo/serlink-logo-on-black.png",
+    "on_white": "brand/logo/serlink-logo-on-white.png"
+  },
+  "fonts": {
+    "heading": "Helvetica Bold",
+    "body": "Helvetica"
+  },
+  "contact": {
+    "website": "serlink.tech",
+    "demo": "serlink.tech/demo",
+    "email": "info@serlink.tech",
+    "whatsapp": "+1 (868) 730-9322"
+  }
+}

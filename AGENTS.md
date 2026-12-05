@@ -23,6 +23,7 @@ Read `references/3ms-framework.md` once. It's how Kaleb thinks about AI work. Mi
 
 - `context/` — about you, your business, your priorities (filled by `/onboard`)
 - `references/` — frameworks, voice samples, API guides as you connect tools
+- `brand/` - Serlink brand kit: logo, colors, fonts, templates, contact details. Read `brand/README.md` before making anything client-facing; scripts read `brand/brand.json`. Public material only.
 - `connections.md` — registry of every system your AIOS can reach
 - `decisions/log.md` — append-only record of decisions and why
 - `brainstorms/` - Dated interview captures and resume points. Read relevant captures on demand; confirmed current context belongs in its canonical page.

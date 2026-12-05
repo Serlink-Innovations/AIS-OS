@@ -124,6 +124,7 @@ Innovations, focused on operations and landing ERPNext clients.
   emails, phone numbers or companies. `evidence` says where the lead came from, honestly.
 
 ## Client documents (proposals, quotations, RFQ responses)
+- Branding (logo, colors, contact details) is in brand/. Read brand/README.md before drafting anything client-facing.
 - Save client content files as JSON in {CONTENT_DIR.as_posix()}/<client>/<yyyy-mm-dd>-<client>-<topic>.json,
   with a short lowercase client name (rrinc, syleng). Never in brainstorms/: that's for interview notes.
 - Documents clients send in (RFQs, specs, PDFs) are in {RECEIVED_DIR.as_posix()}/<client>/. You can read them, not change them.

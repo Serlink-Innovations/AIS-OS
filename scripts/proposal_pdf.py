@@ -20,9 +20,14 @@ Content format (all keys optional except title and client):
      "table": {"columns": ["A", "B"], "rows": [["..", ".."]], "widths": [0.3, 0.7]},
      "kv": [["Label", "Value"]], "note": "small grey note", "page_break_before": false}
   ],
-  "signature": {"client": "RRINC Ltd", "serlink_name": "Kaleb Carrington"}
+  "signature": {"client": "RRINC Ltd", "serlink_name": "Kaleb Carrington",
+                "acceptance": "what signing this document means"}
 }
 Text supports ReportLab inline markup: <b>, <i>, <a href="...">.
+
+Branding comes from brand/brand.json and brand/logo/ (white pages, logo in the header).
+Every page carries a faint logo watermark. A DRAFT watermark is added when "draft": true, or
+when "draft" is absent and the reference contains DRAFT. Set "draft": false to force it off.
 """
 import argparse
 import json
@@ -34,16 +39,24 @@ from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.lib.utils import ImageReader
 from reportlab.platypus import (BaseDocTemplate, Frame, KeepTogether, ListFlowable, ListItem, NextPageTemplate, PageBreak,
                                 PageTemplate, Paragraph, Spacer, Table, TableStyle)
 
-NAVY = colors.HexColor("#0f2445")
-PRIMARY = colors.HexColor("#224c8d")
-SKY = colors.HexColor("#6db5e7")
-INK = colors.HexColor("#16202e")
-MUTED = colors.HexColor("#6b7686")
-LINE = colors.HexColor("#d5dbe3")
-TINT = colors.HexColor("#f3f5f8")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BRAND = json.loads((ROOT / "brand" / "brand.json").read_text(encoding="utf-8"))
+LOGO_PATH = ROOT / BRAND["logo"]["on_white"]
+if not LOGO_PATH.exists():
+    sys.exit(f"Brand logo missing: {LOGO_PATH}. PDFs must carry the logo, so nothing was built.")
+LOGO = ImageReader(str(LOGO_PATH))
+LOGO_RATIO = LOGO.getSize()[0] / LOGO.getSize()[1]
+_C = {k: colors.HexColor(v) for k, v in BRAND["colors"].items()}
+NAVY = _C["navy"]
+PRIMARY = _C["blue"]
+INK = _C["ink"]
+MUTED = _C["muted"]
+LINE = _C["line"]
+CONTACT = BRAND["contact"]
 
 PAGE_W, PAGE_H = A4
 MARGIN = 18 * mm
@@ -56,7 +69,7 @@ S = {
     "body": ParagraphStyle("body", fontName="Helvetica", fontSize=10, leading=14.5, textColor=INK, alignment=TA_LEFT, spaceAfter=5),
     "cell": ParagraphStyle("cell", fontName="Helvetica", fontSize=9.5, leading=13, textColor=INK),
     "cellb": ParagraphStyle("cellb", fontName="Helvetica-Bold", fontSize=9.5, leading=13, textColor=INK),
-    "th": ParagraphStyle("th", fontName="Helvetica-Bold", fontSize=9.5, leading=13, textColor=colors.white),
+    "th": ParagraphStyle("th", fontName="Helvetica-Bold", fontSize=9.5, leading=13, textColor=PRIMARY),
     "note": ParagraphStyle("note", fontName="Helvetica-Oblique", fontSize=8.8, leading=12.5, textColor=MUTED, spaceBefore=3, spaceAfter=5),
     "meta": ParagraphStyle("meta", fontName="Helvetica", fontSize=9.5, leading=13, textColor=INK),
 }
@@ -66,18 +79,14 @@ def P(text, style="body"):
     return Paragraph(str(text), S[style])
 
 
-def _grid(data, widths, header=True, zebra=True):
+def _grid(data, widths, header=True):
     t = Table(data, colWidths=[w * CONTENT_W for w in widths], repeatRows=1 if header else 0, hAlign="LEFT")
     cmds = [("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE),
             ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6)]
+            ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING", (0, 0), (0, -1), 0)]  # first column lines up with the body text
     if header:
-        cmds += [("BACKGROUND", (0, 0), (-1, 0), PRIMARY), ("LINEBELOW", (0, 0), (-1, 0), 0, PRIMARY)]
-    if zebra:
-        start = 1 if header else 0
-        for r in range(start, len(data)):
-            if (r - start) % 2 == 1:
-                cmds.append(("BACKGROUND", (0, r), (-1, r), TINT))
+        cmds.append(("LINEBELOW", (0, 0), (-1, 0), 1.2, PRIMARY))
     t.setStyle(TableStyle(cmds))
     return t
 
@@ -93,7 +102,7 @@ def table(spec):
 
 def kv(rows, widths=(0.3, 0.7)):
     data = [[P(k, "cellb"), P(v, "cell")] for k, v in rows]
-    return _grid(data, widths, header=False, zebra=False)
+    return _grid(data, widths, header=False)
 
 
 def bullets(items, numbered=False):
@@ -116,33 +125,50 @@ def signature_block(sig):
 def build(content, out):
     title = content["title"]
     client = content["client"]
+    draft = content["draft"] if "draft" in content else "DRAFT" in str(content.get("reference", ""))
+
+    def logo(c, x, y, h):
+        c.drawImage(LOGO, x, y, width=h * LOGO_RATIO, height=h, mask="auto")
+
+    def watermark(c):
+        # Drawn before the page content, so it sits underneath the text.
+        c.saveState()
+        c.translate(PAGE_W / 2, PAGE_H / 2)
+        c.rotate(35)
+        c.setFillAlpha(0.04)
+        h = 34 * mm
+        logo(c, -h * LOGO_RATIO / 2, -h / 2, h)
+        if draft:
+            c.setFillColor(PRIMARY)
+            c.setFillAlpha(0.09)
+            c.setFont("Helvetica-Bold", 64)
+            c.drawCentredString(0, -h / 2 - 28 * mm, "DRAFT")
+        c.restoreState()
 
     def first_page(c, doc):
+        watermark(c)
         c.saveState()
-        c.setFillColor(NAVY)
-        c.rect(0, PAGE_H - 30 * mm, PAGE_W, 30 * mm, stroke=0, fill=1)
-        c.setFillColor(SKY)
-        c.rect(0, PAGE_H - 31.5 * mm, PAGE_W, 1.5 * mm, stroke=0, fill=1)
-        c.setFillColor(colors.white)
-        c.setFont("Helvetica-Bold", 18)
-        c.drawString(MARGIN, PAGE_H - 17 * mm, "Serlink")
-        c.setFont("Helvetica", 9.5)
-        c.setFillColor(SKY)
-        c.drawString(MARGIN, PAGE_H - 23 * mm, "Serlink Innovations Ltd  |  serlink.tech")
+        logo(c, MARGIN, PAGE_H - 28 * mm, 16 * mm)
+        c.setFillColor(INK)
+        c.setFont("Helvetica", 9)
+        for i, text in enumerate((CONTACT["website"], CONTACT["email"], "WhatsApp " + CONTACT["whatsapp"])):
+            c.drawRightString(PAGE_W - MARGIN, PAGE_H - (15.5 + 5 * i) * mm, text)
+        c.setStrokeColor(PRIMARY)
+        c.setLineWidth(1.2)
+        c.line(MARGIN, PAGE_H - 33 * mm, PAGE_W - MARGIN, PAGE_H - 33 * mm)
         c.restoreState()
         footer(c, doc)
 
     def later_page(c, doc):
+        watermark(c)
         c.saveState()
-        c.setStrokeColor(LINE)
-        c.setLineWidth(0.6)
-        c.line(MARGIN, PAGE_H - 12 * mm, PAGE_W - MARGIN, PAGE_H - 12 * mm)
-        c.setFont("Helvetica-Bold", 8.5)
-        c.setFillColor(NAVY)
-        c.drawString(MARGIN, PAGE_H - 10 * mm, "Serlink")
+        logo(c, MARGIN, PAGE_H - 15 * mm, 8 * mm)
         c.setFont("Helvetica", 8.5)
         c.setFillColor(MUTED)
-        c.drawRightString(PAGE_W - MARGIN, PAGE_H - 10 * mm, f"{title}  |  {client}")
+        c.drawRightString(PAGE_W - MARGIN, PAGE_H - 12.5 * mm, title)
+        c.setStrokeColor(LINE)
+        c.setLineWidth(0.6)
+        c.line(MARGIN, PAGE_H - 18 * mm, PAGE_W - MARGIN, PAGE_H - 18 * mm)
         c.restoreState()
         footer(c, doc)
 
@@ -150,7 +176,7 @@ def build(content, out):
         c.saveState()
         c.setFont("Helvetica", 8)
         c.setFillColor(MUTED)
-        c.drawString(MARGIN, 10 * mm, "Confidential. Prepared for " + client + ".")
+        c.drawString(MARGIN, 10 * mm, ("DRAFT. " if draft else "") + "Confidential. Prepared for " + client + ".")
         c.drawRightString(PAGE_W - MARGIN, 10 * mm, f"Page {doc.page}")
         c.restoreState()
 
@@ -158,9 +184,9 @@ def build(content, out):
                           title=f"{title}: {client}", author="Serlink Innovations Ltd", subject=title, creator="Serlink AIOS")
     frame_h = PAGE_H - doc.bottomMargin
     doc.addPageTemplates([
-        # First page sits under the 31.5 mm banner; later pages under the thin running header.
-        PageTemplate("first", [Frame(MARGIN, doc.bottomMargin, CONTENT_W, frame_h - 40 * mm, id="f1")], onPage=first_page),
-        PageTemplate("later", [Frame(MARGIN, doc.bottomMargin, CONTENT_W, frame_h - 18 * mm, id="f2")], onPage=later_page),
+        # First page sits under the letterhead line (33 mm); later pages under the running header (18 mm).
+        PageTemplate("first", [Frame(MARGIN, doc.bottomMargin, CONTENT_W, frame_h - 37 * mm, leftPadding=0, rightPadding=0, id="f1")], onPage=first_page),
+        PageTemplate("later", [Frame(MARGIN, doc.bottomMargin, CONTENT_W, frame_h - 21 * mm, leftPadding=0, rightPadding=0, id="f2")], onPage=later_page),
     ])
     story = [NextPageTemplate("later"), P(title, "title"), P(f"Prepared for {client}", "subtitle")]
     meta = [(k, content[key]) for k, key in (("Prepared for", "prepared_for"), ("Prepared by", "prepared_by"), ("Date", "date"),
@@ -189,7 +215,8 @@ def build(content, out):
         # Keep each section on one page; KeepTogether still splits a section taller than a page.
         story.append(KeepTogether(block))
     if content.get("signature"):
-        accept = [Spacer(1, 8), P("Acceptance", "h2"), P("Signing below accepts this proposal and the investment and terms above."),
+        wording = content["signature"].get("acceptance") or "Signing below accepts the terms of this document."
+        accept = [Spacer(1, 8), P("Acceptance", "h2"), P(wording),
                   Spacer(1, 6), signature_block(content["signature"])]
         # Keep the final section (usually Next steps) with the signatures, so the last page is never signatures alone.
         last = story.pop()
