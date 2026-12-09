@@ -189,6 +189,16 @@ def _pattern(*allowed):
 SLUG = r"[a-z0-9][a-z0-9\-]*"
 # Scripts that change files: allowed by SCRIPT_RULES, then held for Kaleb's yes like Write.
 CONFIRM_SCRIPTS = {"proposal_file.py"}
+# Scripts held for Kaleb's yes only when they write (the flag is present); dry runs go straight through.
+CONFIRM_FLAGS = {"erpnext_email_template.py": "--apply"}
+
+
+def needs_confirmation(command: str) -> bool:
+    name = script_name(command)
+    if name in CONFIRM_SCRIPTS:
+        return True
+    flag = CONFIRM_FLAGS.get(name or "")
+    return bool(flag) and flag in shlex.split(command or "")
 
 
 def script_name(command: str) -> str | None:
@@ -203,7 +213,17 @@ SCRIPT_RULES = {
     "erpnext_price_list.py": _no_args,  # dry run only; --apply is editor-only
     "calendar_check.py": _pattern(r"\d{1,3}"),  # `auth` rewrites .env, so it's editor-only
     "hosting_price.py": _pattern(r"--(server-usd|clients|price)", r"\d+(\.\d+)?"),
-    "erpnext_email_template.py": _pattern(r"references/[\w\-/]+\.json", r"--show"),
+    # Email templates from references/ or a client's proposals/content folder. --apply writes to
+    # ERPNext (Email Template only: the API user has no other write access) and needs Kaleb's yes.
+    # `--client <name> <file>.json` reads that client's proposals/content folder (the script builds
+    # the path, so no path argument is needed).
+    "erpnext_email_template.py": lambda args: None if (
+        (len(args) in (1, 2) and re.fullmatch(r"references/[\w\-/]+\.json", args[0])
+         and args[1:] in ([], ["--apply"], ["--show"]))
+        or (len(args) in (3, 4) and args[0] == "--client" and re.fullmatch(SLUG, args[1])
+            and re.fullmatch(r"[\w\-]+\.json", args[2]) and args[3:] in ([], ["--apply"], ["--show"]))
+    ) else "only `erpnext_email_template.py references/<file>.json [--apply|--show]` or "
+           "`--client <name> <file>.json [--apply|--show]` in voice mode",
     "wiki_sop.py": _pattern(r"--all", r"references/sops/[\w\-]+\.md"),
     "erpnext_lead.py": lambda args: "use the lead_check and lead_create tools instead",
     # Renders proposals/content/<client>/<doc>.json to proposals/documents/<client>/<doc>.pdf.

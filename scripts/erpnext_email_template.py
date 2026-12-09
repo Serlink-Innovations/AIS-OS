@@ -4,6 +4,8 @@ Usage:
   python scripts/erpnext_email_template.py <templates.json>            # dry run
   python scripts/erpnext_email_template.py <templates.json> --apply    # write
   python scripts/erpnext_email_template.py <templates.json> --show     # read back what is in ERPNext
+  python scripts/erpnext_email_template.py --client <client> <file.json> [--apply|--show]
+      reads ~/.serlink/proposals/content/<client>/<file.json> (the client's content folder)
 
 JSON: {"templates": [{"name": "...", "subject": "...", "response": "<p>HTML</p>", "use_html": false}]}
   use_html is optional. Leave it out to keep an existing template's editor mode (new templates
@@ -25,6 +27,9 @@ from erpnext_price_list import Client
 DOCTYPE = "Email Template"
 FIELDS = '["name","subject","use_html","response","response_html","modified"]'
 FLAGS = {"--apply", "--show"}
+PROPOSALS = Path.home() / ".serlink" / "proposals" / "content"
+NAME = re.compile(r"[a-z0-9][a-z0-9\-]*")
+FILE = re.compile(r"[\w\-.]+\.json")
 
 
 def body_field(use_html):
@@ -70,8 +75,20 @@ def validate(path):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    flags = [a for a in sys.argv[1:] if a.startswith("--")]
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    argv = sys.argv[1:]
+    client = None
+    if "--client" in argv:
+        i = argv.index("--client")
+        client = argv[i + 1] if i + 1 < len(argv) else ""
+        argv = argv[:i] + argv[i + 2:]
+        if not NAME.fullmatch(client):
+            sys.exit("--client needs a client folder name like kiss-baking")
+    flags = [a for a in argv if a.startswith("--")]
+    args = [a for a in argv if not a.startswith("--")]
+    if client is not None and args:
+        if not FILE.fullmatch(args[0]) or args[0].startswith("."):
+            sys.exit("With --client, give just the file name, e.g. 2026-12-04-kiss-baking-email-template.json")
+        args[0] = str(PROPOSALS / client / args[0])
     unknown = [f for f in flags if f not in FLAGS]
     if len(args) != 1 or unknown:
         sys.exit((f"Unknown option(s): {' '.join(unknown)}\n\n" if unknown else "") + __doc__)

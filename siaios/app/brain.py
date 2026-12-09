@@ -186,7 +186,7 @@ async def _permission(tool: str, data: dict, _ctx: ToolPermissionContext):
     if problem:
         return _deny(tool, f"Blocked: {problem}.")
     needs_yes = tool in guard.CONFIRM_TOOLS or (
-        tool == "Bash" and guard.script_name(str(data.get("command", ""))) in guard.CONFIRM_SCRIPTS)
+        tool == "Bash" and guard.needs_confirmation(str(data.get("command", ""))))
     if needs_yes and not GATE.check(tool, data):
         return _deny(tool, (
             f"Held for {u}'s confirmation (enforced in code, not an error). Read back exactly what this "
