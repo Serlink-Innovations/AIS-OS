@@ -11,10 +11,11 @@ import time
 from contextlib import asynccontextmanager
 
 import psutil
-from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from . import uploads
 from .brain import Brain
 from .config import APP_DIR, settings
 from .listener import Listener, WakeWord
@@ -118,6 +119,43 @@ async def health(token: str | None = Query(None)):
     }
 
 
+@app.post("/api/upload")
+async def upload(files: list[UploadFile] = File(...), token: str | None = Query(None)):
+    """Save files for review. Returns an id per file; the HUD sends the ids with its next message."""
+    if not _authorised(token):
+        raise HTTPException(401, "bad token")
+    if not 0 < len(files) <= uploads.MAX_FILES:
+        raise HTTPException(400, f"Send 1 to {uploads.MAX_FILES} files at a time.")
+    saved: list[dict] = []  # a rejected file stops the batch; earlier files stay saved but unreferenced
+    for f in files:
+        name = uploads.safe_name(f.filename or "")
+        head = await f.read(8192)
+        try:
+            uploads.check(name, head)
+        except uploads.UploadError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        upload_id, path = uploads.new_path(name)
+        size = 0
+        too_big = False
+        with path.open("wb") as out:
+            chunk = head
+            while chunk and not too_big:
+                size += len(chunk)
+                too_big = size > uploads.MAX_BYTES
+                if not too_big:
+                    out.write(chunk)
+                    chunk = await f.read(1 << 20)
+        if too_big:
+            path.unlink(missing_ok=True)  # the partial file this request just made
+            raise HTTPException(413, f"{name}: larger than {uploads.MAX_BYTES // 1048576} MB.")
+        try:
+            uploads.finish(path)  # surfaces an unreadable Word file now, not mid-conversation
+        except uploads.UploadError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        saved.append({"id": upload_id, "name": name, "size": size})
+    return {"files": saved}
+
+
 def _telemetry() -> dict:
     mem = psutil.virtual_memory()
     return {
@@ -196,15 +234,26 @@ class Conversation:
         await self.broadcast(type="status", state=state)
 
     # -- turns ---------------------------------------------------------------
-    async def ask(self, text: str, origin: Session) -> None:
+    async def ask(self, text: str, origin: Session, files: list | None = None) -> None:
         text = text.strip()
-        if not text:
+        attached = [(p, uid) for uid in (files or [])[:uploads.MAX_FILES] if (p := uploads.resolve(uid))]
+        if not text and not attached:
             return
+        shown = text
+        prompt = text
+        if attached:
+            if not text:
+                text = shown = prompt = "Review the uploaded file and tell me what matters."
+            names = ", ".join(uid.split("/", 1)[1].split("-", 1)[1] for _, uid in attached)
+            shown = f"{text}\n[Attached: {names}]"
+            prompt = text + "".join(
+                f"\n[Uploaded for review: {p} (original name: {uid.split('/', 1)[1].split('-', 1)[1]})]"
+                for p, uid in attached)
         await self.cancel()
         self.owner = origin
-        self.record("user", text)
-        await self.broadcast(type="transcript", text=text)
-        self.task = asyncio.create_task(self._respond(text, origin.profile))
+        self.record("user", shown)
+        await self.broadcast(type="transcript", text=shown)
+        self.task = asyncio.create_task(self._respond(prompt, origin.profile))
 
     async def cancel(self) -> None:
         if self.task and not self.task.done():
@@ -317,7 +366,8 @@ class Session:
             if len(text) > MAX_TEXT:
                 await self.send(type="error", text=f"Message too long ({len(text)} characters, max {MAX_TEXT}).")
                 return
-            await conversation.ask(text, self)
+            files = msg.get("files")
+            await conversation.ask(text, self, files if isinstance(files, list) else None)
         elif kind == "ptt_start":
             await conversation.cancel()
             self.listener.start_ptt()

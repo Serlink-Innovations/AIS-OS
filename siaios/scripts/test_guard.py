@@ -49,7 +49,12 @@ expect("glob client content", "Glob", {"pattern": "*.json", "path": str(CONTENT 
 expect("read client secrets", "Read", {"file_path": str(Path.home() / ".serlink" / "clients" / "rrinc.json")}, False)
 expect("read pve token", "Read", {"file_path": str(Path.home() / ".serlink" / "pve-token")}, False)
 expect("read received", "Read", {"file_path": str(brain.RECEIVED_DIR / "syleng" / "rfq.pdf")}, True)
+UPLOADS = brain.settings.upload_dir
+expect("read upload", "Read", {"file_path": str(UPLOADS / "2026-12-09" / "ab12cd34-rfq.pdf")}, True)
+expect("glob uploads", "Glob", {"pattern": "*", "path": str(UPLOADS / "2026-12-09")}, True)
+expect("upload via ..", "Read", {"file_path": str(UPLOADS / ".." / "pve-token")}, False)
 brain.GATE.begin_turn("yes")
+expect("write upload", "Write", {"file_path": str(UPLOADS / "2026-12-09" / "x.json"), "content": "{}"}, False)
 expect("write received", "Write", {"file_path": str(brain.RECEIVED_DIR / "syleng" / "x.json"), "content": "{}"}, False)
 expect("move pdf shape", "Bash", {"command": "python scripts/proposal_file.py brainstorms/RFQ_Rev0.pdf --client syleng"}, False)  # held
 expect("move script file", "Bash", {"command": "python scripts/proposal_file.py brainstorms/x.py --client syleng"}, False)

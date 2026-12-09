@@ -354,23 +354,87 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("keyup", (e) => { if (e.code === "Space") pttUp(); });
 
-$("askForm").addEventListener("submit", (e) => {
+// Files picked for review. They upload when Send is pressed, then travel with the message.
+const MAX_FILES = 5;
+const MAX_MB = 15;
+let picked = [];
+
+function renderChips() {
+  const box = $("chips");
+  box.replaceChildren();
+  picked.forEach((f, i) => {
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.append(f.name);
+    const x = document.createElement("button");
+    x.type = "button";
+    x.title = "Remove";
+    x.textContent = "×";
+    x.addEventListener("click", () => { picked.splice(i, 1); renderChips(); });
+    chip.append(x);
+    box.append(chip);
+  });
+  box.hidden = picked.length === 0;
+  $("attachBtn").classList.toggle("has", picked.length > 0);
+}
+
+$("attachBtn").addEventListener("click", () => $("fileInput").click());
+$("fileInput").addEventListener("change", (e) => {
+  for (const f of e.target.files) {
+    if (picked.length >= MAX_FILES) { addMsg("err", "SYSTEM", `Up to ${MAX_FILES} files at a time.`); break; }
+    if (f.size > MAX_MB * 1048576) { addMsg("err", "SYSTEM", `${f.name} is over ${MAX_MB} MB.`); continue; }
+    picked.push(f);
+  }
+  e.target.value = "";  // lets the same file be picked again after removing it
+  renderChips();
+});
+
+async function uploadPicked() {
+  const body = new FormData();
+  picked.forEach((f) => body.append("files", f));
+  const token = encodeURIComponent(store.get("siaios_token", ""));
+  const res = await fetch(`/api/upload?token=${token}`, { method: "POST", body });
+  if (!res.ok) {
+    let why = `upload failed (${res.status})`;
+    try { why = (await res.json()).detail || why; } catch { /* not JSON */ }
+    throw new Error(why);
+  }
+  return (await res.json()).files.map((f) => f.id);
+}
+
+let sending = false;
+$("askForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (sending) return;
   const input = $("askInput");
   const text = input.value.trim();
-  if (!text) return;
-  ask(text);
+  if (!text && picked.length === 0) return;
+  if (!ws || ws.readyState !== 1) {
+    addMsg("err", "SYSTEM", "Not connected yet. Reconnecting, try again in a moment.");
+    return;
+  }
+  let files;
+  if (picked.length) {
+    sending = true;
+    $("attachBtn").disabled = true;
+    try { files = await uploadPicked(); }
+    catch (err) { addMsg("err", "SYSTEM", `Files not sent: ${err.message}`); return; }  // keep text and files so retry is one tap
+    finally { sending = false; $("attachBtn").disabled = false; }
+  }
+  ask(text, files);
   input.value = "";
+  picked = [];
+  renderChips();
   input.blur();
 });
 
-function ask(text) {
+function ask(text, files) {
   stopSpeech();
   if (!ws || ws.readyState !== 1) {
     addMsg("err", "SYSTEM", "Not connected yet. Reconnecting, try again in a moment.");
     return;
   }
-  send({ type: "text", text });  // the server echoes it back as a transcript line
+  send({ type: "text", text, ...(files && files.length ? { files } : {}) });  // the server echoes it back as a transcript line
 }
 
 document.querySelectorAll(".quick button").forEach((b) => b.addEventListener("click", () => ask(b.dataset.say)));

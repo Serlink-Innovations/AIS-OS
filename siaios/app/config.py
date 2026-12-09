@@ -33,6 +33,8 @@ class Settings:
     port: int = field(default_factory=lambda: int(_env("SIAIOS_PORT", "8443")))
     token: str = field(default_factory=lambda: _env("SIAIOS_TOKEN"))
     state_dir: Path = field(default_factory=lambda: APP_DIR / "state")
+    # Files uploaded in the HUD for review. Outside the public repo; the brain can only read them.
+    upload_dir: Path = field(default_factory=lambda: Path.home() / ".serlink" / "uploads")
     cert_file: Path =field(default_factory=lambda: APP_DIR / "certs" / "siaios.crt")
     key_file: Path = field(default_factory=lambda: APP_DIR / "certs" / "siaios.key")
 

@@ -126,7 +126,7 @@ class Policy:
         target = self._resolve(data["file_path"])
         parts = self._content_rel(target)
         if any(target.is_relative_to(r) for r in self.read_roots):
-            return "received client documents are read-only"
+            return "received and uploaded documents are read-only"
         if parts is not None:
             if len(parts) == 2 and re.fullmatch(SLUG, parts[0]) and re.fullmatch(r"[\w\-.]+\.json", parts[1]):
                 return None
