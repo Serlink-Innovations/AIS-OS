@@ -30,11 +30,15 @@ class SpeechToText:
         if len(pcm16) < 16000:  # under 0.5 s of audio is noise
             return ""
         audio = np.frombuffer(pcm16, dtype=np.int16).astype(np.float32) / 32768.0
+        peak = float(np.max(np.abs(audio))) if audio.size else 0.0
+        if 0.005 < peak < 0.3:  # quiet mic or soft voice: bring it up so Whisper's VAD doesn't drop it
+            audio = audio * min(0.6 / peak, 8.0)
         segments, _info = self.model.transcribe(
             audio,
             language="en",
             beam_size=1,
             vad_filter=True,
+            vad_parameters={"min_silence_duration_ms": 600, "speech_pad_ms": 400},
             initial_prompt=VOCAB_HINT,
             condition_on_previous_text=False,
         )

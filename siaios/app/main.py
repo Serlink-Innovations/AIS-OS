@@ -311,7 +311,8 @@ class Conversation:
         seq = 0
         while (chunk := await queue.get()) is not None:
             line = speakable(chunk)
-            target = self.owner
+            # If the asking device dropped mid-reply (phone locked), speak on another one that is connected.
+            target = self.owner if self.owner in self.sessions else next(iter(self.sessions), None)
             if not line or core.tts is None or target is None:
                 continue  # nobody listening: the text is still in the transcript
             wav = await asyncio.to_thread(core.tts.synthesize, line, profile)
@@ -329,15 +330,9 @@ conversation = Conversation()
 class Session:
     """One connected HUD: its socket, mic pipeline, and voice profile."""
 
-    def __init__(self, ws: WebSocket) -> None:
+    def __init__(self, ws: WebSocket, wake: WakeWord | None = None) -> None:
         self.ws = ws
         self.profile = "arc"
-        wake = None
-        if core.wake_ok:
-            try:
-                wake = WakeWord()
-            except Exception:  # noqa: BLE001
-                log.exception("wake word init failed")
         self.listener = Listener(wake)
         self.send_lock = asyncio.Lock()
 
@@ -349,12 +344,15 @@ class Session:
         await self.send(type="status", state=state)
 
     async def on_audio(self, chunk: bytes) -> None:
-        event, audio = self.listener.feed(chunk)
+        # Off the event loop: wake-word inference must not stall other sockets or telemetry.
+        event, audio = await asyncio.to_thread(self.listener.feed, chunk)
         if event == "wake":
+            log.info("wake word heard")
             await conversation.cancel()  # barge-in: wake word interrupts speech
             await self.send(type="wake")
             await self.status("listening")
         elif event == "timeout":
+            log.info("wake word heard but no speech followed")
             await self.status("idle")
         elif event == "utterance" and audio:
             await self.handle_audio(audio)
@@ -394,8 +392,12 @@ class Session:
             await self.send(type="error", text="Speech to text is not loaded.")
             return
         await self.status("transcribing")
+        t0 = time.monotonic()
         text = await asyncio.to_thread(core.stt.transcribe, audio)
+        log.info("heard %r (%.1fs of audio, transcribed in %.1fs)", text, len(audio) / 32000, time.monotonic() - t0)
         if not text:
+            # Never fail silently: say so, or it looks like the mic simply didn't work.
+            await self.send(type="error", text="I didn't catch that. Try again, a little closer or louder.")
             await self.status("idle")
             return
         await conversation.ask(text, self)
@@ -407,7 +409,13 @@ async def ws_endpoint(ws: WebSocket, token: str | None = Query(None)):
         await ws.close(code=4401)
         return
     await ws.accept()
-    session = Session(ws)
+    wake = None
+    if core.wake_ok:
+        try:
+            wake = await asyncio.to_thread(WakeWord)  # loads a model: keep it off the event loop
+        except Exception:  # noqa: BLE001
+            log.exception("wake word init failed")
+    session = Session(ws, wake)
     await session.send(type="hello", wake=session.listener.wake is not None,
                        stt=core.stt is not None, tts=bool(core.tts and core.tts.available()))
     await conversation.join(session)

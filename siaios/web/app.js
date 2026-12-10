@@ -126,9 +126,20 @@ function chime(freqHz, dur, vol = 0.05) {
   o.stop(audioCtx.currentTime + dur);
 }
 
-async function playWav(b64) {
+// Sentences arrive as separate WAVs. Decode and schedule them one at a time, in arrival order:
+// decoding in parallel lets a short sentence overtake a long one and play out of order.
+let playChain = Promise.resolve();
+let speechEpoch = 0;  // bumped by stopSpeech so sentences already decoding are dropped
+function queueWav(b64) {
+  const epoch = speechEpoch;
+  playChain = playChain.then(() => playWav(b64, epoch)).catch((err) => console.warn("audio chunk skipped", err));
+}
+
+async function playWav(b64, epoch) {
+  if (audioCtx.state !== "running") { try { await audioCtx.resume(); } catch { /* needs a tap */ } }
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   const buf = await audioCtx.decodeAudioData(bytes.buffer);
+  if (epoch !== speechEpoch) return;
   const src = audioCtx.createBufferSource();
   src.buffer = buf;
   src.connect(analyser);
@@ -149,6 +160,7 @@ const activeSources = new Set();
 function stopSpeech() {
   for (const s of activeSources) { try { s.stop(); } catch { /* already stopped */ } }
   activeSources.clear();
+  speechEpoch++;
   playing = 0;
   playHead = 0;
 }
@@ -213,7 +225,7 @@ function handle(m) {
       logTool(m.text);
       break;
     case "audio":
-      playWav(m.wav);
+      queueWav(m.wav);
       break;
     case "telemetry":
       telemetry(m);
@@ -326,8 +338,15 @@ function reflectToggles() {
 
 // ------------------------------------------------------------------ controls
 
+let pttEndTimer = null;
 function pttDown() {
-  if (ui.ptt || $("micBtn").disabled) return;
+  if ($("micBtn").disabled) return;
+  if (pttEndTimer) {  // pressed again before the last release finished: carry on, don't end this press
+    clearTimeout(pttEndTimer); pttEndTimer = null;
+    $("micBtn").classList.add("active");
+    return;
+  }
+  if (ui.ptt) return;
   stopSpeech();
   ui.ptt = true;
   $("micBtn").classList.add("active");
@@ -337,7 +356,8 @@ function pttDown() {
 function pttUp() {
   if (!ui.ptt) return;
   // keep streaming a beat longer so the last word isn't clipped
-  setTimeout(() => { ui.ptt = false; send({ type: "ptt_end" }); }, 250);
+  if (pttEndTimer) return;
+  pttEndTimer = setTimeout(() => { pttEndTimer = null; ui.ptt = false; send({ type: "ptt_end" }); }, 250);
   $("micBtn").classList.remove("active");
 }
 

@@ -55,6 +55,7 @@ class Listener:
         self._heard_speech = False
         self._last_voice = 0.0
         self._started = 0.0
+        self._peak = 0.0  # recent speech level, so the "stopped talking" bar scales with the voice
 
     # -- control -----------------------------------------------------------
     def set_armed(self, on: bool) -> None:
@@ -89,10 +90,15 @@ class Listener:
             self._utterance += raw
             if self.source == "ptt":
                 return "", None
-            speaking = rms > max(self._noise * 2.5, 450.0)
-            if speaking:
+            # Start of speech needs a clear step above the room; once talking, a drop to a fraction of
+            # the speaker's own level counts as a pause. A fixed bar cut off quiet voices and never
+            # ended in noisy rooms.
+            floor = max(self._noise * 2.5, 400.0)
+            bar = max(self._noise * 2.0, 300.0, 0.18 * self._peak) if self._heard_speech else floor
+            if rms > bar:
                 self._heard_speech = True
                 self._last_voice = now
+                self._peak = max(self._peak * 0.97, rms)
             if self._heard_speech and now - self._last_voice > 0.9:
                 return "utterance", self._finish()
             if not self._heard_speech and now - self._started > 6.0:
@@ -114,6 +120,7 @@ class Listener:
         self.source = source
         self._utterance = bytearray()
         self._heard_speech = False
+        self._peak = 0.0
         self._started = self._last_voice = time.monotonic()
 
     def _finish(self) -> bytes:
