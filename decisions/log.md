@@ -227,3 +227,13 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 - Bidding as a compliant prime supplier, which isn't possible without an HPE authorised partner.
 
 **Owner:** Kaleb
+
+## 2026-12-10 - December focus: RRINC and SYLENG only; other outreach paused to January
+
+**Decision:** For the rest of December 2026, sales effort goes only to closing RRINC LTD (ERPNext) and SYLENG (server replacement). Outreach to the other 19 uncontacted ERPNext leads restarts on Mon 2027-01-04. The lead records in ERPNext are left as they are.
+
+**Why:** Two days remain to the 2026-12-12 goal date. Two warm deals are more likely to close than cold calls. The ERPNext pipeline showed TTD 0 invoiced in the last 12 months and the one open deal stale for 31 days.
+
+**Alternatives considered:** Working the daily call list alongside both deals.
+
+**Owner:** Kaleb
