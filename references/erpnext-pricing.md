@@ -2,7 +2,7 @@
 
 Source of truth for pricing in proposals. Decisions behind these numbers are in `decisions/log.md`.
 
-## Current prices (TTD, before VAT)
+## Current prices (TTD, no VAT added)
 
 The item list lives in `references/erpnext-services.json` and loads into ERPNext's Standard Selling price list with `python scripts/erpnext_price_list.py` (dry run, then `--apply`).
 
@@ -31,9 +31,9 @@ The item list lives in `references/erpnext-services.json` and loads into ERPNext
 
 **Terms**
 - Payment: 50% to start, 50% at go-live (trial terms, review after 2 or 3 clients).
-- VAT: Serlink is VAT registered. Prices are before VAT; add VAT at 12.5% and show it as its own line.
+- VAT: Serlink is not VAT registered (confirmed by Kaleb 2026-12-11; below the TTD 600,000 threshold). Do not add VAT to quotes or invoices. Track rolling 12-month sales and revisit when they near the threshold.
 
-## Website prices (proposed 2026-12-11, pending Kaleb's approval)
+## Website prices (approved 2026-12-11)
 
 Based on a first market check, not firm quotes: cheapest local vendor from TTD 2,500 (vendor marketing), agency custom work TTD 25,000 and up (unsourced estimate). Named competitors publish no prices. Items `SRLK-WEB-*` in `references/erpnext-services.json`.
 - Starter: from TTD 3,500. 1 template, up to 5 pages.

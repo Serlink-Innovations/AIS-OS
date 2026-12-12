@@ -1,5 +1,5 @@
 {
-  "_note": "ERPNext service catalog. Loaded into ERPNext by scripts/erpnext_price_list.py. Prices are TTD, before VAT. Change prices here, log the decision, then re-run the script.",
+  "_note": "ERPNext service catalog. Loaded into ERPNext by scripts/erpnext_price_list.py. Prices are TTD. Serlink is not VAT registered, so no VAT is added. Change prices here, log the decision, then re-run the script.",
   "last_updated": "2026-12-11",
   "price_list": "Standard Selling",
   "item_group": "Services",
