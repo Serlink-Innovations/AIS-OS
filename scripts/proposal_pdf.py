@@ -151,7 +151,7 @@ def build(content, out):
         logo(c, MARGIN, PAGE_H - 28 * mm, 16 * mm)
         c.setFillColor(INK)
         c.setFont("Helvetica", 9)
-        for i, text in enumerate((CONTACT["website"], CONTACT["email"], "WhatsApp " + CONTACT["whatsapp"])):
+        for i, text in enumerate((CONTACT["website"], CONTACT["sales_email"], "WhatsApp " + CONTACT["whatsapp"])):
             c.drawRightString(PAGE_W - MARGIN, PAGE_H - (15.5 + 5 * i) * mm, text)
         c.setStrokeColor(PRIMARY)
         c.setLineWidth(1.2)

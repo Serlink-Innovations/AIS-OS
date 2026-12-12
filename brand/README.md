@@ -58,7 +58,8 @@ No brand font chosen yet. Documents use Helvetica (bold headings, regular body).
 
 - Website: serlink.tech
 - Demo sign-up: serlink.tech/demo
-- Email: info@serlink.tech
+- Company email: info@serlink.tech
+- Sales email: sales@serlink.tech (proposals, quotations, sales templates and anything sales related)
 - WhatsApp: +1 (868) 730-9322
 
 ## Voice

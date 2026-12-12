@@ -190,7 +190,7 @@ SLUG = r"[a-z0-9][a-z0-9\-]*"
 # Scripts that change files: allowed by SCRIPT_RULES, then held for Kaleb's yes like Write.
 CONFIRM_SCRIPTS = {"proposal_file.py"}
 # Scripts held for Kaleb's yes only when they write (the flag is present); dry runs go straight through.
-CONFIRM_FLAGS = {"erpnext_email_template.py": "--apply"}
+CONFIRM_FLAGS = {"erpnext_email_template.py": "--apply", "erpnext_quotation.py": "--apply"}
 
 
 def needs_confirmation(command: str) -> bool:
@@ -224,6 +224,12 @@ SCRIPT_RULES = {
             and re.fullmatch(r"[\w\-]+\.json", args[2]) and args[3:] in ([], ["--apply"], ["--show"]))
     ) else "only `erpnext_email_template.py references/<file>.json [--apply|--show]` or "
            "`--client <name> <file>.json [--apply|--show]` in voice mode",
+    # Draft quotations from a client's proposals/content JSON. --apply creates a DRAFT Quotation in
+    # ERPNext (never submits or deletes) and needs Kaleb's yes. Client folder names may be upper case.
+    "erpnext_quotation.py": lambda args: None if (
+        len(args) in (3, 4) and args[0] == "--client" and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9\-]*", args[1])
+        and re.fullmatch(r"[\w\-]+\.json", args[2]) and args[3:] in ([], ["--apply"])
+    ) else "only `erpnext_quotation.py --client <name> <file>.json [--apply]` in voice mode",
     "wiki_sop.py": _pattern(r"--all", r"references/sops/[\w\-]+\.md"),
     "erpnext_lead.py": lambda args: "use the lead_check and lead_create tools instead",
     # Renders proposals/content/<client>/<doc>.json to proposals/documents/<client>/<doc>.pdf.

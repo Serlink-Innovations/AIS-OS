@@ -35,6 +35,12 @@
     {"code": "SRLK-WEB-CUSTOM", "name": "Website Custom or Shop", "uom": "Nos", "rate": 15000,
      "description": "From TTD 15,000, quoted per client. E-commerce and custom features. Scoped with the client first."},
     {"code": "SRLK-WEB-CARE", "name": "Website Care Plan (monthly)", "uom": "Nos", "rate": 150,
-     "description": "Per month, or TTD 1,500 per year. Hosting, SSL and small updates after launch."}
+     "description": "Per month, or TTD 1,500 per year. Hosting, SSL and small updates after launch."},
+    {"code": "SRLK-IT-INSTALL-MIGRATE", "name": "Server Installation, Migration and Testing", "uom": "Nos", "rate": 16500,
+     "description": "Fixed price, 66 hours. Site survey, server set-up, Active Directory and DNS migration, file migration and cutover, VPN checks, backup set-up, acceptance tests and as-built documentation. Per quotation."},
+    {"code": "SRLK-IT-FIT-BURNIN", "name": "Parts Fitting, Firmware and 48-hour Burn-in", "uom": "Nos", "rate": 2000,
+     "description": "Fixed price, 8 hours. Fitting of parts, firmware updates and a 48-hour burn-in test for assembled servers."},
+    {"code": "SRLK-IT-SUPPORT-MONTHLY", "name": "Local IT Support (monthly)", "uom": "Nos", "rate": 1000,
+     "description": "Per month. Monitoring, updates and backup checks, remote response by the next business day, on-site visits by appointment."}
   ]
 }

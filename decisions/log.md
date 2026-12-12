@@ -247,3 +247,40 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** Hiding prices and quoting only on request.
 
 **Owner:** Kaleb
+
+## 2026-12-12 - 10-client goal extended to 31 January 2027
+
+**Decision:** Keep the target of 10 clients and extend the deadline from 2026-12-12 to 2027-01-31. The December focus stays on closing RRINC LTD and SYLENG. Outreach to the other ERPNext leads restarts Mon 2027-01-04, as planned.
+
+**Why:** The original 90-day window closed with 1 client (Domégen). Two warm deals are in play. The SYLENG quotation (SER-Q-SYLENG-2026-03) was sent on 2026-12-12. The hardware partner confirmed it can facilitate supply and approved the quote. RRINC is reviewing its ERPNext scope. December holidays leave little selling time, so January gives a realistic run at the remaining leads.
+
+**Alternatives considered:** Resetting to a lower target, or starting a fresh 90-day window.
+
+**Owner:** Kaleb
+
+## 2026-12-12 - /level-up: draft-only ERPNext Quotation script
+
+**Decision:** Build `scripts/erpnext_quotation.py`. It reads a quote JSON from `~/.serlink/proposals/content/<client>/` and creates a DRAFT Quotation in ERPNext. Kaleb reviews and submits in ERPNext.
+
+**Method spec:**
+- Constraint: every client on the way to 10 (deadline 2027-01-31) needs a quote, and quote entry in ERPNext is repeated work.
+- EAD: Automate. About 80% deterministic (validate JSON, check items, create draft, verify totals, attach PDF), 0% AI, 20% manual (Kaleb reviews and submits). Eliminate is not an option, the quote has to exist in ERPNext Accounts and CRM.
+- Process map:
+  - Trigger: Kaleb runs the script for a client's quote file.
+  - Data sources: quote JSON (new `erpnext_quote` block, ignored by the PDF generator), the PDF in `documents/<client>/`, ERPNext Lead, Customer, Item and Item Price.
+  - Transformations: block lines become Quotation items in TTD, no taxes.
+  - Decision points: refuse unknown items, non-Services or stock items (hardware stays off), missing Lead or Customer, or a duplicate title for the same party. Rate differing from the price list is flagged, the quote's rate wins.
+  - Destination: DRAFT Quotation titled with the quote reference, PDF attached, draft name printed.
+- Autonomy: L2 (drafted). Dry run by default, `--apply` held by the guard until Kaleb says yes. Never submits, cancels, amends or deletes.
+- KPI: bucket is less cost. Metric is minutes from quote JSON to ERPNext draft, target under 2. Also count clients with a quote draft in ERPNext.
+- Ship form: deterministic script (option 2), no AI step.
+
+**Also changed:** Added three service Items to `references/erpnext-services.json` (SRLK-IT-INSTALL-MIGRATE 16,500, SRLK-IT-FIT-BURNIN 2,000, SRLK-IT-SUPPORT-MONTHLY 1,000). Added guard rules and tests for the new script. Added the `erpnext_quote` block to the SYLENG quote JSON (Option 2 services, support as 12 months).
+
+**Result:** All seven catalog items loaded into ERPNext (three SYLENG, four SRLK-WEB). Role "SIAIOS Sales Drafts" set up by Kaleb. First run created draft SAL-QTN-2026-00002 for SYLENG (TTD 30,500, no taxes, PDF attached), verified. Bike Method Phase 1: run manually on each new client's quote and review the draft before trusting it.
+
+**Alternatives considered:** Parsing the quote tables directly (fragile). Putting hardware on the Quotation (it is a pass-through, Serlink is not VAT registered).
+
+**Owner:** Kaleb
+
+> *Adapted from The Three Ms of AI™ © 2026 Nate Herk.*
