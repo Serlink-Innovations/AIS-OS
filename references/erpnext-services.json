@@ -1,6 +1,6 @@
 {
   "_note": "ERPNext service catalog. Loaded into ERPNext by scripts/erpnext_price_list.py. Prices are TTD, before VAT. Change prices here, log the decision, then re-run the script.",
-  "last_updated": "2026-11-12",
+  "last_updated": "2026-12-11",
   "price_list": "Standard Selling",
   "item_group": "Services",
   "items": [
@@ -27,6 +27,14 @@
     {"code": "SRLK-ERP-SUPPORT-PRIORITY", "name": "ERPNext Priority Support Plan (monthly)", "uom": "Nos", "rate": 1750,
      "description": "Per month. 10 support hours. Same business day reply. Unused hours do not roll over."},
     {"code": "SRLK-ERP-HOSTING", "name": "ERPNext Cloud Hosting (monthly)", "uom": "Nos", "rate": 650,
-     "description": "Per month. Cloud server, automatic backups, ERPNext and security updates, monitoring. Server in the United States (Miami)."}
+     "description": "Per month. Cloud server, automatic backups, ERPNext and security updates, monitoring. Server in the United States (Miami)."},
+    {"code": "SRLK-WEB-STARTER", "name": "Website Starter", "uom": "Nos", "rate": 3500,
+     "description": "From TTD 3,500. One template, up to 5 pages, mobile first, WhatsApp orders, bookings or quotes, own domain setup, local search setup."},
+    {"code": "SRLK-WEB-BUSINESS", "name": "Website Business", "uom": "Nos", "rate": 7500,
+     "description": "From TTD 7,500. Everything in Starter plus extra pages, WiPay checkout or booking setup, and search setup."},
+    {"code": "SRLK-WEB-CUSTOM", "name": "Website Custom or Shop", "uom": "Nos", "rate": 15000,
+     "description": "From TTD 15,000, quoted per client. E-commerce and custom features. Scoped with the client first."},
+    {"code": "SRLK-WEB-CARE", "name": "Website Care Plan (monthly)", "uom": "Nos", "rate": 150,
+     "description": "Per month, or TTD 1,500 per year. Hosting, SSL and small updates after launch."}
   ]
 }
