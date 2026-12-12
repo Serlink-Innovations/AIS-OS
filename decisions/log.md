@@ -237,3 +237,13 @@ Keep it terse. Future-you will thank present-you for capturing the *why*, not ju
 **Alternatives considered:** Working the daily call list alongside both deals.
 
 **Owner:** Kaleb
+
+## 2026-12-11 - Publish website prices as "from" prices
+
+**Decision:** Website prices are shown publicly on serlink.tech/studio as starting prices in TTD, before VAT. Starter from TTD 3,500, Business from TTD 7,500, Custom or Shop from TTD 15,000 (quoted), Care plan TTD 150 per month or TTD 1,500 per year. Items `SRLK-WEB-*` are in `references/erpnext-services.json`; not yet loaded into ERPNext (server returned HTTP 530).
+
+**Why:** A first market check found the cheapest local vendor from TTD 2,500 (vendor marketing) and agency custom work from TTD 25,000 (unsourced). Named competitors publish no prices, so visible prices answer the top search question, filter weak leads and support the undercut-agencies position. Evidence is thin; revisit after real competitor quotes.
+
+**Alternatives considered:** Hiding prices and quoting only on request.
+
+**Owner:** Kaleb
