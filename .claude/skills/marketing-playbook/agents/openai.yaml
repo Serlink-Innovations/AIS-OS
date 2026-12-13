@@ -1,0 +1,6 @@
+interface:
+  display_name: "AIOS Marketing Playbook"
+  short_description: "Positioning, offer, messaging, content and outreach for Serlink"
+  default_prompt: "Use $marketing-playbook to find the weakest marketing stage and fix it."
+policy:
+  allow_implicit_invocation: true

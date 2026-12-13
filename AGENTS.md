@@ -17,6 +17,7 @@ Kaleb's 3Ms: Mindset (how to think), Method (how to decide), Machine (how to bui
 - `/grill-me`: Deepen context through one-question interviews. Saves every answer to `brainstorms/`; requested context-building sessions also update relevant context pages with confirmed facts.
 - `/link`: Link a project, file, folder, or source into the right operating-manual route or index.
 - `/3d-brain`: Choose a brain name and categories, then build a local 3D knowledge globe with Cinema and interactive growth replay. Uses selected local files and the bundled app template.
+- `/marketing-playbook`: Find the weakest marketing stage (position, offer, message, capture, content, outreach, sell) and fix it with finished drafts. Saves decisions to `context/marketing.md`. Drafts only, nothing sent without approval.
 - `/level-up` — Weekly 3Ms interview. Find one automation, scope it, ship it. One per week.
 
 ## Where things live
