@@ -1,0 +1,6 @@
+interface:
+  display_name: "AIOS Quote"
+  short_description: "Draft a client quotation in ERPNext"
+  default_prompt: "Use $quote to draft this client's quotation in ERPNext."
+policy:
+  allow_implicit_invocation: false
