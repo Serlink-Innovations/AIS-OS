@@ -25,6 +25,7 @@ Kaleb's 3Ms: Mindset (how to think), Method (how to decide), Machine (how to bui
 - `context/` — about you, your business, your priorities (filled by `/onboard`)
 - `references/` — frameworks, voice samples, API guides as you connect tools
 - `brand/` - Serlink brand kit: logo, colors, fonts, templates, contact details. Read `brand/README.md` before making anything client-facing; scripts read `brand/brand.json`. Public material only.
+- `context/marketing.md` — marketing diagnosis, stage status and open sales actions. Read it when asked about marketing, leads, or what is needed next.
 - `connections.md` — registry of every system your AIOS can reach
 - `decisions/log.md` — append-only record of decisions and why
 - `brainstorms/` - Dated interview captures and resume points. Read relevant captures on demand; confirmed current context belongs in its canonical page.
